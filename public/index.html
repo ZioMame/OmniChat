@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OmniChat v3.9.0 — Multi-Platform Chat & Feed</title>
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800&family=Playfair+Display:wght@600;700&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./widget.css" />
+    <style>
+      html,
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: hidden !important;
+      }
+
+      /* =====================================================================
+         3 STILI INTERFACCIA APP & PANNELLO OBS (v2.8 — Sync Live!)
+         1. obsidian (Obsidian Studio — Discord / Linear Pro)
+         2. cyber    (Cyber Glass — Vetro Smerigliato + Bagliori Neon)
+         3. carbon   (Carbon Minimal — Grafite Opaco OBS Pro)
+         ===================================================================== */
+      .omni-root[data-dock='true'] {
+        --ui-bg: #0b0d14;
+        --ui-surface: #121622;
+        --ui-surface-2: #171c2b;
+        --ui-input-bg: rgba(7, 10, 18, 0.72);
+        --ui-border: rgba(255, 255, 255, 0.09);
+        --ui-border-strong: rgba(167, 139, 250, 0.45);
+        --ui-blur: 0px;
+        --ui-accent: #7c3aed;
+        --ui-accent-grad: linear-gradient(135deg, #7c3aed, #6366f1);
+        --ui-accent-fg: #ffffff;
+        --ui-accent-soft: rgba(124, 58, 237, 0.22);
+        --ui-accent-glow: 0 4px 14px rgba(124, 58, 237, 0.35);
+        --ui-tab-fg: #e9d5ff;
+        --ui-knob-on: #ffffff;
+        --ui-radius: 12px;
+        --ui-code-fg: #c4b5fd;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        padding: clamp(6px, 1.8vw, 10px) !important;
+        background: var(--ui-bg) !important;
+        overflow: hidden !important;
+        transition: background 0.25s ease;
+      }
+
+      .omni-root[data-dock='true'][data-ui='cyber'] {
+        --ui-bg:
+          radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.24), transparent 46%),
+          radial-gradient(circle at 88% 88%, rgba(6, 182, 212, 0.22), transparent 48%),
+          #070a14;
+        --ui-surface: rgba(15, 23, 42, 0.62);
+        --ui-surface-2: rgba(20, 30, 54, 0.72);
+        --ui-input-bg: rgba(5, 9, 20, 0.68);
+        --ui-border: rgba(34, 211, 238, 0.22);
+        --ui-border-strong: rgba(103, 232, 249, 0.62);
+        --ui-blur: 14px;
+        --ui-accent: #06b6d4;
+        --ui-accent-grad: linear-gradient(135deg, #06b6d4, #8b5cf6);
+        --ui-accent-fg: #ffffff;
+        --ui-accent-soft: rgba(6, 182, 212, 0.22);
+        --ui-accent-glow: 0 0 16px rgba(34, 211, 238, 0.42);
+        --ui-tab-fg: #cffafe;
+        --ui-knob-on: #ffffff;
+        --ui-radius: 14px;
+        --ui-code-fg: #67e8f9;
+      }
+
+      .omni-root[data-dock='true'][data-ui='carbon'] {
+        --ui-bg: #111215;
+        --ui-surface: #181a1f;
+        --ui-surface-2: #20232a;
+        --ui-input-bg: #121418;
+        --ui-border: rgba(255, 255, 255, 0.1);
+        --ui-border-strong: rgba(255, 255, 255, 0.45);
+        --ui-blur: 0px;
+        --ui-accent: #f4f4f5;
+        --ui-accent-grad: #f4f4f5;
+        --ui-accent-fg: #111215;
+        --ui-accent-soft: rgba(244, 244, 245, 0.16);
+        --ui-accent-glow: 0 2px 10px rgba(255, 255, 255, 0.14);
+        --ui-tab-fg: #111215;
+        --ui-knob-on: #111215;
+        --ui-radius: 9px;
+        --ui-code-fg: #e4e4e7;
+      }
+
+      .omni-root[data-dock='true'] .omni-dock-bar {
+        background: var(--ui-surface) !important;
+        border: 1px solid var(--ui-border) !important;
+        border-radius: var(--ui-radius) !important;
+        backdrop-filter: blur(var(--ui-blur));
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      }
+
+      .omni-root[data-dock='true'] .omni-dock-select {
+        background: var(--ui-input-bg) !important;
+        border: 1px solid var(--ui-border) !important;
+        border-radius: 8px !important;
+        padding: 5px 8px !important;
+        font-weight: 500;
+      }
+
+      .omni-root[data-dock='true'] .omni-dock-select:focus {
+        outline: none;
+        border-color: var(--ui-border-strong) !important;
+      }
+
+      /* =====================================================================
+         CONTATORE SPETTATORI MULTIPIATTAFORMA (v3.0 — Grande e Ben Leggibile!)
+         ===================================================================== */
+      .omni-viewer-bar {
+        display: none;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px 14px;
+        margin-bottom: 8px;
+        padding: 8px 14px;
+        border-radius: 14px;
+        background: var(--ui-surface, rgba(15, 19, 32, 0.88));
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.14));
+        backdrop-filter: blur(var(--ui-blur, 10px));
+        font-family: 'Inter', sans-serif;
+        font-size: 24px;
+        color: #f8fafc;
+        flex-shrink: 0;
+        width: fit-content;
+        max-width: 100%;
+      }
+
+      .omni-root[data-dock='true'][data-show-viewers='true'] .omni-viewer-bar {
+        display: flex;
+        width: 100%;
+      }
+
+      .omni-root[data-dock='false'][data-show-overlay-viewers='true'] .omni-viewer-bar {
+        display: flex;
+        padding: 10px 16px;
+        font-size: 26px;
+        background: rgba(11, 14, 24, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Modalità solo Contatore Spect (?viewers=1) per Fonte Browser OBS dedicata */
+      .omni-root[data-viewers-only='true'] .omni-dock-bar,
+      .omni-root[data-viewers-only='true'] .omni-stream,
+      .omni-root[data-viewers-only='true'] .omni-composer,
+      .omni-root[data-viewers-only='true'] .omni-toast,
+      .omni-root[data-viewers-only='true'] .omni-status-bar,
+      .omni-root[data-viewers-only='true'] .omni-settings-drawer,
+      .omni-root[data-viewers-only='true'] .omni-help-drawer,
+      .omni-root[data-viewers-only='true'] .omni-theme-studio {
+        display: none !important;
+      }
+
+      .omni-root[data-viewers-only='true'] .omni-viewer-bar {
+        display: flex !important;
+        padding: 12px 20px;
+        gap: 14px;
+        font-size: 30px;
+        border-radius: 16px;
+        background: rgba(11, 14, 24, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      }
+
+      .omni-viewer-total {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 1.15em;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+      }
+
+      .omni-viewer-total svg {
+        width: 1em;
+        height: 1em;
+        flex-shrink: 0;
+      }
+
+      .omni-viewer-live-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #64748b;
+        flex-shrink: 0;
+      }
+
+      .omni-viewer-live-dot.live {
+        background: #ef4444;
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+      }
+
+      .omni-viewer-sep {
+        width: 2px;
+        height: 24px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .omni-viewer-breakdown {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .omni-root[data-viewer-breakdown='false'] .omni-viewer-breakdown,
+      .omni-root[data-viewer-breakdown='false'] .omni-viewer-sep {
+        display: none !important;
+      }
+
+      .omni-viewer-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 3px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 0.85em;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .omni-viewer-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .omni-viewer-dot.tw { background: #9146ff; box-shadow: 0 0 8px #9146ff; }
+      .omni-viewer-dot.yt { background: #ff0033; box-shadow: 0 0 8px #ff0033; }
+      .omni-viewer-dot.kk { background: #53fc18; box-shadow: 0 0 8px #53fc18; }
+      .omni-viewer-dot.tt { background: #fe2c55; box-shadow: 0 0 8px #fe2c55; }
+
+      .omni-viewer-offline {
+        font-size: 0.72em;
+        color: #94a3b8;
+        font-weight: 700;
+      }
+
+      /* Modalità Overlay Trasparente (?overlay=1) per Fonte Browser OBS */
+      .omni-root[data-dock='false'] {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        background: transparent !important;
+        padding: 12px !important;
+      }
+
+      /* Nell'overlay OBS (?overlay=1): sostituisce i loghi piattaforma con un puntino colorato luminoso */
+      .omni-root[data-dock='false'][data-overlay-dots='true'] .omni-platform {
+        width: 10px;
+        height: 10px;
+        min-width: 10px;
+        border-radius: 50% !important;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .omni-root[data-dock='false'][data-overlay-dots='true'] .omni-item[data-platform='tiktok'] .omni-platform {
+        box-shadow: 0 0 8px var(--plat-tiktok), 0 0 0 1px var(--plat-tiktok-alt);
+      }
+
+      .omni-root[data-dock='false'][data-overlay-dots='true'] .omni-platform svg {
+        display: none !important;
+      }
+
+      .omni-dock-toprow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .omni-dock-toprow .omni-dock-select {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .omni-dock-iconbtn {
+        appearance: none;
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.12));
+        background: var(--ui-input-bg, #0c0f18);
+        color: #cbd5e1;
+        border-radius: 8px;
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-size: 13px;
+        transition: all 0.16s ease;
+      }
+
+      .omni-dock-iconbtn:hover,
+      .omni-dock-iconbtn.active {
+        background: var(--ui-accent-grad, #2563eb);
+        border-color: var(--ui-border-strong, #60a5fa);
+        color: var(--ui-accent-fg, #ffffff);
+        box-shadow: var(--ui-accent-glow, none);
+        transform: translateY(-0.5px);
+      }
+
+      .omni-conn-strip {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+        min-width: 0;
+        flex-shrink: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        font-size: 10px;
+        color: #94a3b8;
+        min-height: 22px;
+      }
+      .omni-conn-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .omni-conn-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.08));
+        flex-shrink: 0;
+      }
+
+      .omni-conn-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #64748b;
+      }
+      .omni-conn-dot.ok {
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+      }
+      .omni-conn-dot.wait {
+        background: #f59e0b;
+      }
+      .omni-conn-dot.err {
+        background: #ef4444;
+      }
+
+      .omni-settings-drawer {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 8px;
+        padding: 11px;
+        border-radius: var(--ui-radius, 12px);
+        background: var(--ui-surface, #121622);
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.12));
+        backdrop-filter: blur(var(--ui-blur, 0px));
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        max-height: 70vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        color: #e2e8f0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      .omni-settings-drawer.open {
+        display: flex;
+      }
+
+      /* Barra Tab dentro Impostazioni (⚙) */
+      .omni-set-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--ui-input-bg, rgba(0, 0, 0, 0.35));
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.08));
+        overflow-x: auto;
+        flex-shrink: 0;
+      }
+
+      .omni-set-tab {
+        appearance: none;
+        flex: 1;
+        min-width: 54px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #94a3b8;
+        padding: 5px 8px;
+        border-radius: 7px;
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+
+      .omni-set-tab:hover {
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .omni-set-tab.active {
+        background: var(--ui-accent-grad, #7c3aed);
+        border-color: var(--ui-border-strong, rgba(167, 139, 250, 0.5));
+        color: var(--ui-accent-fg, #ffffff);
+        box-shadow: var(--ui-accent-glow, none);
+      }
+
+      .omni-set-panel {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .omni-set-panel.active {
+        display: flex;
+      }
+
+      .omni-set-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--ui-border, rgba(255, 255, 255, 0.08));
+      }
+
+      .omni-set-group:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .omni-set-title {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+      }
+
+      .omni-set-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+        gap: 7px;
+      }
+
+      .omni-set-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .omni-set-field input[type='text'],
+      .omni-set-field input[type='password'],
+      .omni-set-field select {
+        width: 100%;
+        background: var(--ui-input-bg, #0c0f18);
+        color: #f8fafc;
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.12));
+        border-radius: 8px;
+        padding: 6px 9px;
+        font-size: 11px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .omni-set-field input[type='text']:focus,
+      .omni-set-field input[type='password']:focus,
+      .omni-set-field select:focus {
+        border-color: var(--ui-border-strong, #60a5fa);
+        box-shadow: 0 0 0 2px var(--ui-accent-soft, rgba(124, 58, 237, 0.2));
+      }
+
+      .omni-set-field input[type='range'] {
+        accent-color: var(--ui-accent, #7c3aed);
+      }
+
+      .omni-set-checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+      }
+
+      .omni-set-check {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        color: #e2e8f0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      /* Toggle Switch moderno al posto delle spunte standard del browser */
+      .omni-set-check input[type='checkbox'] {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 30px;
+        height: 17px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.18));
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.18s ease, border-color 0.18s ease;
+      }
+
+      .omni-set-check input[type='checkbox']::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        transition: transform 0.18s ease, background 0.18s ease;
+      }
+
+      .omni-set-check input[type='checkbox']:checked {
+        background: var(--ui-accent-grad, #7c3aed);
+        border-color: var(--ui-border-strong, rgba(167, 139, 250, 0.6));
+      }
+
+      .omni-set-check input[type='checkbox']:checked::after {
+        transform: translateX(13px);
+        background: var(--ui-knob-on, #ffffff);
+      }
+
+      .omni-set-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .omni-set-btn {
+        appearance: none;
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.14));
+        background: var(--ui-surface-2, #1e293b);
+        color: #f8fafc;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        flex: 1;
+        min-width: 90px;
+        transition: all 0.15s ease;
+      }
+
+      .omni-set-btn.primary {
+        background: var(--ui-accent-grad, #7c3aed);
+        border-color: var(--ui-border-strong, #a78bfa);
+        color: var(--ui-accent-fg, #ffffff);
+        box-shadow: var(--ui-accent-glow, none);
+      }
+
+      .omni-set-btn:hover {
+        filter: brightness(1.1);
+        transform: translateY(-0.5px);
+      }
+
+      .omni-obs-box {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 9px;
+        border-radius: 10px;
+        background: var(--ui-accent-soft, rgba(124, 58, 237, 0.14));
+        border: 1px solid var(--ui-border-strong, rgba(167, 139, 250, 0.3));
+        font-size: 11px;
+      }
+
+      .omni-obs-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .omni-obs-row code {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        background: rgba(0, 0, 0, 0.38);
+        padding: 5px 7px;
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: var(--ui-code-fg, #c4b5fd);
+      }
+
+      .omni-copy-mini {
+        appearance: none;
+        border: 1px solid var(--ui-border-strong, rgba(167, 139, 250, 0.5));
+        background: var(--ui-accent-grad, #7c3aed);
+        color: var(--ui-accent-fg, #ffffff);
+        border-radius: 7px;
+        padding: 5px 9px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: filter 0.15s ease;
+      }
+
+      .omni-copy-mini:hover {
+        filter: brightness(1.12);
+      }
+
+      .omni-set-hint {
+        font-size: 10px;
+        color: #94a3b8;
+        line-height: 1.35;
+      }
+
+      /* Cassetto Guida Rapida (?) integrato nell'app */
+      .omni-help-drawer {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 8px;
+        padding: 12px;
+        border-radius: var(--ui-radius, 12px);
+        background: var(--ui-surface, #121622);
+        border: 1px solid var(--ui-border, rgba(99, 102, 241, 0.38));
+        backdrop-filter: blur(var(--ui-blur, 0px));
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        max-height: 70vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        color: #e2e8f0;
+        line-height: 1.45;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      .omni-help-drawer.open {
+        display: flex;
+      }
+
+      .omni-help-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .omni-help-header strong {
+        font-size: 13px;
+        color: #ffffff;
+      }
+
+      .omni-help-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(99, 102, 241, 0.22);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        color: #c7d2fe;
+      }
+
+      .omni-help-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .omni-help-table th,
+      .omni-help-table td {
+        padding: 6px 7px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        vertical-align: top;
+      }
+
+      .omni-help-table th {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .omni-help-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .omni-help-plat {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .omni-help-plat.tw { color: #c084fc; }
+      .omni-help-plat.tt { color: #fb7185; }
+      .omni-help-plat.kk { color: #53fc18; }
+      .omni-help-plat.yt { color: #f87171; }
+
+      .omni-help-steps {
+        margin: 0;
+        padding-left: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .omni-help-steps strong {
+        color: #f8fafc;
+      }
+
+      .omni-help-steps code {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        color: #93c5fd;
+      }
+
+      .omni-help-link {
+        color: #60a5fa;
+        text-decoration: underline;
+        font-weight: 600;
+      }
+
+      .omni-help-link:hover {
+        color: #93c5fd;
+      }
+
+      .omni-help-card {
+        padding: 8px 9px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .omni-help-card-title {
+        font-weight: 700;
+        font-size: 11.5px;
+        color: #ffffff;
+      }
+
+      /* Studio Temi Personalizzati (Crea / Modifica / Elimina) */
+      .omni-theme-studio {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 8px;
+        padding: 11px;
+        border-radius: var(--ui-radius, 12px);
+        background: var(--ui-surface, #121622);
+        border: 1px solid var(--ui-border, rgba(168, 85, 247, 0.4));
+        backdrop-filter: blur(var(--ui-blur, 0px));
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        max-height: 70vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        color: #e2e8f0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      .omni-theme-studio.open {
+        display: flex;
+      }
+
+      .omni-color-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .omni-color-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: #171c2b;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .omni-color-field input[type='color'] {
+        width: 28px;
+        height: 20px;
+        border: none;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .omni-custom-themes-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .omni-custom-theme-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 7px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        font-size: 11px;
+      }
+
+      .omni-custom-theme-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .omni-custom-theme-name:hover {
+        color: #93c5fd;
+      }
+
+      .omni-mini-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #1e293b;
+        color: #e2e8f0;
+        border-radius: 5px;
+        padding: 3px 7px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .omni-mini-btn.danger {
+        background: rgba(239, 68, 68, 0.18);
+        border-color: rgba(239, 68, 68, 0.5);
+        color: #fca5a5;
+      }
+
+      .omni-mini-btn:hover {
+        filter: brightness(1.15);
+      }
+
+      /* Anteprima live nello Studio Temi */
+      .omni-ts-preview-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 8px;
+        border-radius: 8px;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(145, 70, 255, 0.25), transparent 55%),
+          radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.22), transparent 55%),
+          #0a0d16;
+        border: 1px dashed rgba(255, 255, 255, 0.16);
+      }
+
+      .omni-ts-preview-card {
+        padding: 8px 11px;
+        transition: all 0.12s ease;
+      }
+
+      .omni-ts-preview-user {
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 3px;
+      }
+
+      .omni-ts-preview-msg {
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .omni-ts-preview-feed-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .omni-ts-preview-feed-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .omni-ts-preview-feed-tag {
+        display: inline-block;
+        font-size: 9px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 1px 6px;
+        border-radius: 999px;
+        color: #ffffff;
+        margin-bottom: 2px;
+      }
+
+      .omni-ts-preview-feed-title {
+        font-weight: 700;
+        font-size: 12px;
+        color: #ffffff;
+        line-height: 1.25;
+      }
+
+      .omni-ts-preview-feed-sub {
+        font-size: 11px;
+        opacity: 0.92;
+        margin-top: 2px;
+      }
+
+      /* Lista Persone in Chat (v3.1 — Nomi grandi e ben leggibili) */
+      .omni-chatters-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 2px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      .omni-chatter-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.08));
+        cursor: pointer;
+        transition: background 0.14s ease, border-color 0.14s ease;
+      }
+
+      .omni-chatter-row:hover {
+        background: var(--ui-accent-soft, rgba(124, 58, 237, 0.2));
+        border-color: var(--ui-border-strong, rgba(167, 139, 250, 0.45));
+      }
+
+      .omni-chatter-name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 18px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .omni-chatter-tag {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        color: #cbd5e1;
+        flex-shrink: 0;
+      }
+
+      .omni-chatter-tag.connected {
+        background: rgba(145, 70, 255, 0.22);
+        color: #ddd6fe;
+      }
+      .omni-chatter-tag.joined {
+        background: rgba(254, 44, 85, 0.2);
+        color: #fecdd3;
+      }
+      .omni-chatter-tag.active {
+        background: rgba(34, 197, 94, 0.2);
+        color: #bbf7d0;
+      }
+
+      .omni-root[data-dock='true'] .omni-viewer-bar {
+        cursor: pointer;
+      }
+
+      /* Autocompletamento Giochi/Categorie (v2.7) + Testi grandi Stream Title & Game (v3.6.2) */
+      #omni-streaminfo-drawer .omni-help-header strong {
+        font-size: 17px;
+      }
+      #omni-streaminfo-drawer .omni-set-group {
+        gap: 12px;
+        padding: 14px;
+      }
+      #omni-streaminfo-drawer .omni-set-field {
+        font-size: 14px;
+        font-weight: 600;
+        gap: 6px;
+      }
+      #omni-streaminfo-drawer input[type='text'] {
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+      #omni-streaminfo-drawer .omni-set-check {
+        font-size: 14px;
+      }
+      #omni-streaminfo-drawer .omni-set-hint {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      #omni-streaminfo-drawer .omni-set-btn {
+        font-size: 14px;
+        padding: 10px 14px;
+      }
+      #omni-streaminfo-drawer .omni-game-results {
+        max-height: 220px;
+      }
+      #omni-streaminfo-drawer .omni-game-opt {
+        font-size: 15px;
+        padding: 9px 12px;
+      }
+
+      .omni-game-wrap {
+        position: relative;
+      }
+
+      .omni-game-results {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 3px);
+        z-index: 40;
+        background: #0b0e17;
+        border: 1px solid rgba(96, 165, 250, 0.45);
+        border-radius: 8px;
+        max-height: 170px;
+        overflow-y: auto;
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      }
+
+      .omni-game-results.open {
+        display: block;
+      }
+
+      .omni-game-opt {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        color: #f1f5f9;
+        padding: 7px 10px;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .omni-game-opt:last-child {
+        border-bottom: 0;
+      }
+
+      .omni-game-opt:hover {
+        background: rgba(59, 130, 246, 0.25);
+      }
+
+      .omni-game-thumb {
+        width: 20px;
+        height: 26px;
+        object-fit: cover;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.08);
+        flex-shrink: 0;
+      }
+
+      /* Pulsanti moderazione al passaggio del mouse sui messaggi (grandi e ben leggibili) */
+      .omni-mod-actions {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        opacity: 0;
+        pointer-events: none;
+        background: rgba(11, 14, 23, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 10px;
+        padding: 4px 6px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+        z-index: 6;
+        transition: opacity 0.14s ease;
+      }
+
+      .omni-root[data-dock='true'] .omni-item.is-chat:hover .omni-mod-actions,
+      .omni-root[data-dock='true'] .omni-mod-actions:focus-within {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .omni-root[data-dock='false'] .omni-mod-actions {
+        display: none !important;
+      }
+
+      .omni-mod-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: #f8fafc;
+        min-width: 34px;
+        height: 34px;
+        font-size: 18px;
+        line-height: 1;
+        padding: 4px 8px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+      }
+
+      .omni-mod-btn:hover {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.35);
+        transform: scale(1.05);
+      }
+
+      .omni-mod-btn[data-mod-action='timeout']:hover {
+        background: rgba(245, 158, 11, 0.28);
+        border-color: rgba(251, 191, 36, 0.65);
+      }
+
+      .omni-mod-btn[data-mod-action='ban']:hover {
+        background: rgba(239, 68, 68, 0.32);
+        border-color: rgba(248, 113, 113, 0.7);
+      }
+
+      .omni-mod-btn.mod-ban.confirming {
+        background: #dc2626;
+        border-color: #fca5a5;
+        color: #ffffff;
+        font-weight: 700;
+        font-family: 'Inter', sans-serif;
+        font-size: 13px;
+        padding: 4px 10px;
+      }
+
+      /* Barra di scrittura Multistream in basso (v2.0) */
+      .omni-toast {
+        display: none;
+        margin-top: 6px;
+        padding: 5px 9px;
+        border-radius: 7px;
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(15, 23, 42, 0.94);
+        border: 1px solid rgba(96, 165, 250, 0.45);
+        color: #e2e8f0;
+        flex-shrink: 0;
+      }
+
+      .omni-toast.visible {
+        display: block;
+      }
+
+      .omni-toast.ok {
+        border-color: rgba(34, 197, 94, 0.55);
+        color: #86efac;
+      }
+
+      .omni-toast.err {
+        border-color: rgba(239, 68, 68, 0.6);
+        color: #fca5a5;
+      }
+
+      .omni-composer {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 8px;
+        padding: 6px;
+        border-radius: var(--ui-radius, 12px);
+        background: var(--ui-surface, #121622);
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.12));
+        backdrop-filter: blur(var(--ui-blur, 0px));
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        flex-shrink: 0;
+        z-index: 10;
+      }
+
+      .omni-root[data-dock='true'][data-composer='true'] .omni-composer {
+        display: flex;
+      }
+
+      .omni-composer-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        width: 100%;
+      }
+
+      .omni-composer-select {
+        background: var(--ui-input-bg, #0c0f18);
+        color: #f8fafc;
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.14));
+        border-radius: 8px;
+        padding: 6px 7px;
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+        max-width: 138px;
+        outline: none;
+      }
+
+      .omni-composer-input {
+        flex: 1;
+        min-width: 0;
+        background: var(--ui-input-bg, #0c0f18);
+        color: #f8fafc;
+        border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.14));
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-family: 'Inter', sans-serif;
+        font-size: 12px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .omni-composer-input:focus {
+        border-color: var(--ui-border-strong, #a78bfa);
+        box-shadow: 0 0 0 2px var(--ui-accent-soft, rgba(124, 58, 237, 0.2));
+      }
+
+      .omni-composer-send {
+        appearance: none;
+        border: 1px solid var(--ui-border-strong, #a78bfa);
+        background: var(--ui-accent-grad, #7c3aed);
+        color: var(--ui-accent-fg, #ffffff);
+        box-shadow: var(--ui-accent-glow, none);
+        border-radius: 8px;
+        padding: 6px 11px;
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: filter 0.15s ease;
+      }
+
+      .omni-composer-send:hover {
+        filter: brightness(1.12);
+      }
+
+      .omni-composer-tt {
+        appearance: none;
+        border: 1px solid rgba(254, 44, 85, 0.48);
+        background: rgba(254, 44, 85, 0.14);
+        color: #fda4af;
+        border-radius: 8px;
+        padding: 6px 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.15s ease;
+      }
+
+      .omni-composer-tt:hover {
+        background: rgba(254, 44, 85, 0.32);
+        color: #ffffff;
+      }
+
+      .omni-app-ver {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        color: #c4b5fd;
+        background: rgba(124, 58, 237, 0.16);
+        border: 1px solid rgba(167, 139, 250, 0.32);
+        flex-shrink: 0;
+        user-select: none;
+      }
+
+      @media (max-width: 320px) {
+        .omni-dock-bar {
+          padding: 6px;
+          gap: 5px;
+        }
+        .omni-dock-chip {
+          padding: 2px 5px;
+          font-size: 10px;
+        }
+        .omni-item {
+          padding: 7px 9px;
+        }
+      }
+
+      @media (min-width: 650px) {
+        .omni-dock-bar {
+          flex-direction: row;
+          align-items: center;
+          flex-wrap: wrap;
+        }
+        .omni-dock-toprow {
+          width: auto;
+          min-width: 220px;
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="omni-root"
+      class="omni-root"
+      data-ui="obsidian"
+      data-theme="neon-cyber"
+      data-layout="bottom-up"
+      data-density="normal"
+      data-align="left"
+      data-anim="slide"
+      data-dock="true"
+      data-dock-controls="true"
+    >
+      <div id="omni-dock-bar" class="omni-dock-bar" aria-label="Controlli OmniChat">
+        <div class="omni-dock-toprow">
+          <span id="omni-app-ver" class="omni-app-ver" title="Versione OmniChat">v3.9.0</span>
+          <select id="omni-dock-theme" class="omni-dock-select" title="Cambia stile chat"></select>
+          <button
+            type="button"
+            id="omni-btn-chatters"
+            class="omni-dock-iconbtn"
+            title="Persone in Chat per piattaforma (Twitch, YouTube, Kick, TikTok)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </button>
+          <button
+            type="button"
+            id="omni-btn-streaminfo"
+            class="omni-dock-iconbtn"
+            title="Modifica Titolo Live & Gioco (Twitch, YouTube, Kick)"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+          <button
+            type="button"
+            id="omni-btn-themes"
+            class="omni-dock-iconbtn"
+            title="Crea, modifica o elimina temi personalizzati"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </button>
+          <button
+            type="button"
+            id="omni-btn-help"
+            class="omni-dock-iconbtn"
+            title="Guida rapida e tabella piattaforme"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+          <button
+            type="button"
+            id="omni-btn-settings"
+            class="omni-dock-iconbtn"
+            title="Impostazioni canali, OBS, aspetto e suoni"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+        <div class="omni-dock-filters">
+          <button type="button" class="omni-dock-chip plat-twitch active" data-dock-toggle="enableTwitch">TW</button>
+          <button type="button" class="omni-dock-chip plat-kick active" data-dock-toggle="enableKick">KK</button>
+          <button type="button" class="omni-dock-chip plat-youtube active" data-dock-toggle="enableYoutube">YT</button>
+          <button type="button" class="omni-dock-chip plat-tiktok active" data-dock-toggle="enableTiktok">TT</button>
+          <button type="button" class="omni-dock-chip plat-feed active" data-dock-toggle="enableFeedEvents">FEED</button>
+          <button type="button" class="omni-dock-chip plat-clear" id="omni-dock-clear" title="Pulisci">✕</button>
+        </div>
+        <div id="omni-conn-strip" class="omni-conn-strip"></div>
+      </div>
+
+      <!-- Cassetto Persone in Chat per Piattaforma (👥 — v3.0) -->
+      <div id="omni-chatters-drawer" class="omni-settings-drawer">
+        <div class="omni-help-header">
+          <strong>👥 Persone in Chat (<span id="ch-total-count">0</span>)</strong>
+          <span class="omni-help-badge">v3.0</span>
+        </div>
+
+        <div class="omni-set-tabs" id="ch-tabs" role="tablist">
+          <button type="button" class="omni-set-tab active" data-ch-plat="all">Tutte</button>
+          <button type="button" class="omni-set-tab" data-ch-plat="twitch">TW <span id="ch-cnt-twitch">0</span></button>
+          <button type="button" class="omni-set-tab" data-ch-plat="youtube">YT <span id="ch-cnt-youtube">0</span></button>
+          <button type="button" class="omni-set-tab" data-ch-plat="kick">KK <span id="ch-cnt-kick">0</span></button>
+          <button type="button" class="omni-set-tab" data-ch-plat="tiktok">TT <span id="ch-cnt-tiktok">0</span></button>
+        </div>
+
+        <label class="omni-set-field">
+          <input id="ch-search" type="text" placeholder="Cerca nome utente (clicca un nome per @menzionare)..." />
+        </label>
+
+        <div id="ch-twitch-note" class="omni-set-hint" style="display: none; color: #fbbf24"></div>
+
+        <div id="ch-list" class="omni-chatters-list">
+          <div class="omni-set-hint">Caricamento elenco utenti...</div>
+        </div>
+
+        <div class="omni-set-actions">
+          <button type="button" id="btn-ch-refresh" class="omni-set-btn primary">↻ Aggiorna lista</button>
+          <button type="button" id="btn-ch-clear" class="omni-set-btn">Pulisci sessione</button>
+        </div>
+      </div>
+
+      <!-- Cassetto Modifica Titolo Live & Gioco (✏) -->
+      <div id="omni-streaminfo-drawer" class="omni-settings-drawer">
+        <div class="omni-help-header">
+          <strong>✏ Stream Title & Game</strong>
+          <span class="omni-help-badge">Multistream</span>
+        </div>
+
+        <div class="omni-set-group">
+          <label class="omni-set-field">
+            Stream Title (<span id="si-title-count">0</span>/140)
+            <input id="si-title" type="text" maxlength="140" placeholder="es. 😂 Stasera Si Accettano Miracoli E Insulti !!!" />
+          </label>
+          <label class="omni-set-field">
+            Game / Categoria
+            <div class="omni-game-wrap">
+              <input id="si-game" type="text" placeholder="es. Overwatch, Just Chatting, Fortnite..." autocomplete="off" />
+              <div id="si-game-results" class="omni-game-results"></div>
+            </div>
+          </label>
+          <div class="omni-set-checks">
+            <label class="omni-set-check"><input type="checkbox" id="si-plat-twitch" checked /> 🟣 Twitch</label>
+            <label class="omni-set-check"><input type="checkbox" id="si-plat-youtube" checked /> 🔴 YouTube</label>
+            <label class="omni-set-check"><input type="checkbox" id="si-plat-kick" checked /> 🟢 Kick</label>
+          </div>
+          <label class="omni-set-check">
+            <input type="checkbox" id="si-yt-append-game" /> Aggiungi <code>| Nome Gioco</code> al titolo su YouTube
+          </label>
+          <div id="si-status-hint" class="omni-set-hint">
+            Twitch & Kick aggiornano Titolo + Gioco; YouTube aggiorna Titolo + Categoria Gaming + Tag gioco.
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="btn-si-update" class="omni-set-btn primary">Aggiorna Live</button>
+            <button type="button" id="btn-si-refresh" class="omni-set-btn">↻ Leggi attuali</button>
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="btn-si-yt-studio" class="omni-set-btn">🔴 YT Studio ↗</button>
+            <button type="button" id="btn-si-copy-tt" class="omni-set-btn">📋 Copia Titolo (TikTok)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cassetto Studio Temi Personalizzati (🎨) -->
+      <div id="omni-theme-studio" class="omni-theme-studio">
+        <div class="omni-help-header">
+          <strong id="ts-title">🎨 Crea Nuovo Tema</strong>
+          <span class="omni-help-badge">Studio Temi</span>
+        </div>
+
+        <div class="omni-set-group">
+          <div class="omni-ts-preview-wrap">
+            <div id="ts-preview-card" class="omni-ts-preview-card">
+              <div id="ts-preview-user" class="omni-ts-preview-user">KuroStream</div>
+              <div id="ts-preview-msg" class="omni-ts-preview-msg">Anteprima live chat, font e colori! 🔥</div>
+            </div>
+            <div id="ts-preview-feed" class="omni-ts-preview-card">
+              <div class="omni-ts-preview-feed-row">
+                <div id="ts-preview-feed-icon" class="omni-ts-preview-feed-icon">★</div>
+                <div>
+                  <span id="ts-preview-feed-tag" class="omni-ts-preview-feed-tag">ABBONAMENTO</span>
+                  <div id="ts-preview-feed-title" class="omni-ts-preview-feed-title">MarcoTech si è abbonato! Tier 1</div>
+                  <div id="ts-preview-feed-sub" class="omni-ts-preview-feed-sub">Anteprima live card Feed eventi!</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <label class="omni-set-field">
+            Nome del tema (appare nel menu a tendina)
+            <input id="ts-name" type="text" placeholder="es. 12 - Viola Gaming" />
+          </label>
+          <label class="omni-set-field">
+            Cerca tra le font del PC (<span id="ts-fonts-count">caricamento...</span>)
+            <input id="ts-font-search" type="text" placeholder="Filtra font (es. Zen, Lobster, Segoe, Impact)..." />
+          </label>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Font Nickname / Titoli
+              <select id="ts-font-head"></select>
+            </label>
+            <label class="omni-set-field">
+              Font Messaggi
+              <select id="ts-font-body"></select>
+            </label>
+          </div>
+          <label class="omni-set-field">
+            Stile Card / Forma
+            <select id="ts-preset">
+              <option value="neon-bar">Barra Laterale Neon + Bagliore</option>
+              <option value="standard">Standard Pulito</option>
+              <option value="glass">Vetro Smerigliato (Glassmorphism)</option>
+              <option value="esports">Esports Angoli Tagliati (HUD)</option>
+              <option value="comic">Fumetto / Bordo Spesso + Ombra Netta</option>
+            </select>
+          </label>
+          <div class="omni-color-grid">
+            <label class="omni-color-field">
+              Sfondo Card
+              <input id="ts-bg" type="color" value="#141826" />
+            </label>
+            <label class="omni-color-field">
+              Bordo / Accento
+              <input id="ts-border" type="color" value="#a855f7" />
+            </label>
+            <label class="omni-color-field">
+              Colore Testo
+              <input id="ts-text" type="color" value="#f8fafc" />
+            </label>
+            <label class="omni-color-field">
+              Sfondo Feed
+              <input id="ts-feed" type="color" value="#ec4899" />
+            </label>
+          </div>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Opacità Sfondo (<span id="ts-opacity-lbl">90%</span>)
+              <input id="ts-opacity" type="range" min="35" max="100" value="90" />
+            </label>
+            <label class="omni-set-field">
+              Arrotondamento (<span id="ts-radius-lbl">14px</span>)
+              <input id="ts-radius" type="range" min="0" max="28" value="14" />
+            </label>
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="ts-save" class="omni-set-btn primary">Salva e Applica Tema</button>
+            <button type="button" id="ts-reset-form" class="omni-set-btn">Nuovo</button>
+          </div>
+        </div>
+
+        <div class="omni-set-group">
+          <div class="omni-set-title">I tuoi temi salvati (Modifica o Elimina al volo)</div>
+          <div id="ts-saved-list" class="omni-custom-themes-list"></div>
+          <div class="omni-set-actions" style="margin-top: 4px">
+            <button type="button" id="ts-open-folder" class="omni-set-btn">📁 Apri cartella</button>
+            <button type="button" id="ts-reload" class="omni-set-btn">↻ Ricarica da disco</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cassetto Guida Rapida a Schede per Argomenti (?) — v3.2 -->
+      <div id="omni-help-drawer" class="omni-help-drawer">
+        <div class="omni-help-header">
+          <strong>Guida Rapida OmniChat</strong>
+          <span class="omni-help-badge">v3.3</span>
+        </div>
+
+        <div class="omni-set-tabs" role="tablist">
+          <button type="button" class="omni-set-tab active" data-help-tab="inizio">Inizio</button>
+          <button type="button" class="omni-set-tab" data-help-tab="token">Token</button>
+          <button type="button" class="omni-set-tab" data-help-tab="obs">OBS</button>
+          <button type="button" class="omni-set-tab" data-help-tab="strumenti">Strumenti</button>
+          <button type="button" class="omni-set-tab" data-help-tab="stile">Stile & Suoni</button>
+        </div>
+
+        <!-- TAB 1: INIZIO RAPIDO -->
+        <div class="omni-set-panel active" data-help-panel="inizio">
+          <div class="omni-set-group">
+            <div class="omni-set-title">Parti in 1 minuto</div>
+            <ol class="omni-help-steps">
+              <li>Clicca l'icona <strong>⚙ Impostazioni</strong> in alto a destra → scheda <strong>Canali</strong>.</li>
+              <li>Inserisci i nomi dei tuoi canali (<strong>Twitch</strong>, <strong>TikTok</strong> <code>@nome</code>, <strong>Kick</strong>, <strong>YouTube</strong> <code>@canale</code>).</li>
+              <li>Clicca <strong>Salva e Connetti</strong>: la lettura della chat parte subito, gratis e senza chiavi!</li>
+            </ol>
+          </div>
+          <div class="omni-set-group">
+            <div class="omni-set-title">Cosa funziona per piattaforma</div>
+            <table class="omni-help-table">
+              <thead>
+                <tr>
+                  <th>Piattaforma</th>
+                  <th>Solo nome (Subito)</th>
+                  <th>Con Token Gratis (Extra)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="omni-help-plat tw">Twitch</td>
+                  <td>Chat live + Spect + Chat Condivisa</td>
+                  <td>Scrivi, Mod, Titolo/Gioco, Lista completa utenti (lurker inclusi), Avatar Chat Condivisa</td>
+                </tr>
+                <tr>
+                  <td class="omni-help-plat yt">YouTube</td>
+                  <td>Chat + SuperChat, Sticker, Member, Spect</td>
+                  <td>Scrivi, Mod, Aggiorna Titolo + Categoria Gaming + Tag</td>
+                </tr>
+                <tr>
+                  <td class="omni-help-plat kk">Kick</td>
+                  <td>Chat + Sub/Gift + Spect</td>
+                  <td>Scrivi, Timeout/Ban, Titolo/Gioco</td>
+                </tr>
+                <tr>
+                  <td class="omni-help-plat tt">TikTok</td>
+                  <td>Chat + Regali 💎, Follow, Sub, Like, Spect + Chi entra</td>
+                  <td>Scrittura bloccata da TikTok: usa <code>TT ↗</code> in basso</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: TOKEN GRATIS -->
+        <div class="omni-set-panel" data-help-panel="token">
+          <div class="omni-set-group">
+            <div class="omni-set-title">Token Gratis con Rinnovo Automatico (⚙ → Token)</div>
+            <div class="omni-help-card">
+              <div class="omni-help-card-title">🟣 Twitch — Scrivi, Mod, Titolo/Gioco & Persone in Chat</div>
+              <div>Sito: <a class="omni-help-link" href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">dev.twitch.tv/console/apps</a></div>
+              <div>1. Clicca <strong>Registra applicazione</strong> → Nome univoco (es. <code>OmniChat-tuonome</code>), categoria <strong>Chat Bot</strong>, tipo <strong>Informazioni riservate</strong>.</div>
+              <div>2. In <strong>URL di reindirizzamento OAuth</strong> incolla <code>http://localhost:17420/api/auth/twitch/callback</code> e clicca <strong>Crea</strong>.</div>
+              <div>3. Apri <strong>Gestisci</strong> → copia <strong>ID client</strong> e genera <strong>Nuovo segreto</strong> → incollali in <strong>⚙ → Token</strong> e clicca <strong>🔑 Collega Twitch</strong>.</div>
+            </div>
+
+            <div class="omni-help-card">
+              <div class="omni-help-card-title">🔴 YouTube — Scrivi, Mod & Titolo Live (0 € Gratis)</div>
+              <div>Sito: <a class="omni-help-link" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">console.cloud.google.com/apis/credentials</a></div>
+              <div>1. Crea/seleziona un progetto → <strong>API e servizi → Libreria</strong> → abilita <strong>YouTube Data API v3</strong> <em>(gratis, senza carta)</em>.</div>
+              <div>2. In <strong>Google Auth Platform → Pubblico</strong> scegli <strong>Esterno</strong> e aggiungi la tua Gmail negli <strong>Utenti di test</strong> (o pubblica l'app).</div>
+              <div>3. In <strong>Credenziali → + Crea credenziali → ID client OAuth</strong> scegli <strong>Applicazione desktop</strong> → incolla Client ID + Secret in <strong>⚙ → Token</strong> e clicca <strong>🔑 Collega YouTube</strong>.</div>
+            </div>
+
+            <div class="omni-help-card">
+              <div class="omni-help-card-title">🟢 Kick — Scrivi, Timeout/Ban & Titolo/Gioco (Auto-Refresh)</div>
+              <div>Sito: <a class="omni-help-link" href="https://kick.com/settings/developer" target="_blank" rel="noopener">kick.com/settings/developer</a></div>
+              <div>1. Clicca <strong>Create App</strong> → in <strong>Redirect URI</strong> incolla <code>http://localhost:17420/api/auth/kick/callback</code>.</div>
+              <div>2. Abilita gli scope <code>user:read</code>, <code>channel:read</code>, <code>channel:write</code>, <code>chat:write</code>, <code>moderation:ban</code>.</div>
+              <div>3. Copia <strong>Client ID</strong> e <strong>Client Secret</strong> in <strong>⚙ → Token</strong> e clicca <strong>🔑 Collega Kick</strong>.</div>
+            </div>
+
+            <div class="omni-help-card">
+              <div class="omni-help-card-title">⚡ StreamElements JWT (Feed Twitch: Follow, Sub, Bits, Raid, Tip)</div>
+              <div>Vai su <a class="omni-help-link" href="https://streamelements.com/dashboard/account/channels" target="_blank" rel="noopener">streamelements.com → Account → Channels</a> → <em>Show Secrets → JWT Token</em> e incollalo in <strong>⚙ → Canali</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: OBS STUDIO -->
+        <div class="omni-set-panel" data-help-panel="obs">
+          <div class="omni-set-group">
+            <div class="omni-set-title">Collegamento Automatico OBS (Zero Errori!)</div>
+            <ol class="omni-help-steps">
+              <li>Vai in <strong>⚙ → OBS</strong> e copia i link <strong>⚡ Auto-Connect</strong>: funzionano anche se apri OBS prima di OmniChat e si accendono da soli appena avvii l'app!</li>
+              <li><strong>Pannello Chat in OBS:</strong> menu <em>Pannelli → Pannelli browser personalizzati</em> → incolla <code>obs-dock.html</code>. Ha la stessa grafica dell'app e si sincronizza live!</li>
+              <li><strong>Overlay Chat trasparente:</strong> <em>Fonti → Browser</em> → incolla <code>obs-overlay.html</code> (o spunta <em>File locale</em> da <strong>📁 File OBS</strong>).</li>
+              <li><strong>Solo Contatore Spect separato:</strong> aggiungi una Fonte Browser con <code>obs-viewers.html</code> se vuoi posizionare gli spettatori in un altro angolo della scena.</li>
+              <li><strong>Overlay Audio separati (TTS & Suoni):</strong> aggiungi <code>obs-tts.html</code> (voce TTS) e/o <code>obs-sounds.html</code> (suoni Chat/Feed) come Fonti Browser spuntando <em>Controlla audio tramite OBS</em> per avere <strong>fader separati nel Mixer di OBS</strong>!</li>
+              <li>In <strong>⚙ → Aspetto</strong> scegli in tempo reale se mostrare solo i <strong>puntini colorati</strong> nell'Overlay e se mostrare o nascondere il <strong>Contatore Spect</strong> dentro l'Overlay Chat.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 4: STRUMENTI LIVE -->
+        <div class="omni-set-panel" data-help-panel="strumenti">
+          <div class="omni-set-group">
+            <div class="omni-set-title">Comandi rapidi mentre sei in live</div>
+            <ol class="omni-help-steps">
+              <li><strong>Scrittura Multichat sincronizzata:</strong> usa la barra in basso su <strong>Tutte (TW+YT+KK)</strong> o scegli una singola piattaforma (si sincronizza in tempo reale tra App Desktop e Pannello OBS!). Per TikTok usa <code>TT ↗</code>.</li>
+              <li><strong>Moderazione rapida:</strong> passa col mouse su un messaggio per usare i tasti grandi <strong>🗑 Elimina</strong>, <strong>⏱ Timeout 10m</strong> o <strong>🚫 Ban</strong> (doppio click di sicurezza).</li>
+              <li><strong>✏ Titolo Live & Gioco:</strong> clicca l'icona matita in alto per cambiare Titolo e Gioco su Twitch, YouTube e Kick insieme (con autocompletamento giochi, <code>YT Studio ↗</code> e <code>📋 Copia per TikTok</code>).</li>
+              <li><strong>👥 Persone in Chat & 👁 Spect:</strong> clicca l'icona utenti (o la barra spettatori) per vedere chi è in chat diviso per piattaforma, cercare un utente e cliccarlo per <code>@menzionarlo</code>.</li>
+              <li><strong>Chat Condivisa Twitch:</strong> mostra l'avatar del canale da cui scrive l'utente accanto al logo Twitch e applica i badge (<code>MOD</code>/<code>VIP</code>/<code>SUB</code>) esatti del canale di origine.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 5: STILE & SUONI -->
+        <div class="omni-set-panel" data-help-panel="stile">
+          <div class="omni-set-group">
+            <div class="omni-set-title">Grafica, Font grandi & Suoni MP3/WAV</div>
+            <ol class="omni-help-steps">
+              <li><strong>3 Stili Interfaccia:</strong> in <strong>⚙ → Aspetto</strong> scegli tra <em>Obsidian Studio</em>, <em>Cyber Glass</em> e <em>Carbon Minimal</em> (si aggiorna all'istante anche nel Pannello OBS!).</li>
+              <li><strong>Font grande fino a 48px:</strong> trascina lo slider <strong>Font</strong> in <strong>⚙ → Aspetto</strong> per ingrandire chat, badge e loghi piattaforma in tempo reale.</li>
+              <li><strong>🎨 Studio Temi:</strong> clicca la tavolozza in alto per creare, modificare o eliminare temi chat con qualsiasi font del tuo PC e anteprima live.</li>
+              <li><strong>🔊 Suoni MP3 / WAV:</strong> in <strong>⚙ → Suoni</strong> clicca <strong>⬆ MP3/WAV</strong> per caricare i tuoi file audio per Chat e Feed, regola il volume e scegli <strong>Dove riprodurre i Suoni</strong> (App, Pannello OBS, Overlay Suoni dedicato, ecc.).</li>
+              <li><strong>🗣️ Lettore Vocale (TTS) con Voci Neurali:</strong> sempre in <strong>⚙ → Suoni</strong> attiva il TTS gratis scegliendo quali piattaforme leggere (TW/YT/KK/TT), Chat e/o Feed, tra <strong>9 voci neurali italiane naturali</strong> (+ inglesi e voci del PC) e dove riprodurlo (anche sul suo Overlay OBS dedicato <code>obs-tts.html</code>).</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="omni-set-actions">
+          <button type="button" id="btn-help-open-settings" class="omni-set-btn primary">Vai alle Impostazioni ⚙</button>
+          <button type="button" id="btn-help-close" class="omni-set-btn">Chiudi Guida</button>
+        </div>
+      </div>
+
+      <!-- Cassetto Impostazioni a Tab sincronizzato tra App Desktop e OBS -->
+      <div id="omni-settings-drawer" class="omni-settings-drawer">
+        <div class="omni-set-tabs" role="tablist">
+          <button type="button" class="omni-set-tab active" data-set-tab="canali">Canali</button>
+          <button type="button" class="omni-set-tab" data-set-tab="token">Token</button>
+          <button type="button" class="omni-set-tab" data-set-tab="obs">OBS</button>
+          <button type="button" class="omni-set-tab" data-set-tab="aspetto">Aspetto</button>
+          <button type="button" class="omni-set-tab" data-set-tab="suoni">Suoni</button>
+        </div>
+
+        <div class="omni-set-panel active" data-set-panel="canali">
+        <div class="omni-set-group">
+          <div class="omni-set-title">Connessioni Dirette v3.0 (sola lettura col solo nome!)</div>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Twitch (nome canale)
+              <input id="set-twitch" type="text" placeholder="es. ziomame" />
+            </label>
+            <label class="omni-set-field">
+              TikTok (solo nome utente, senza TikFinity!)
+              <input id="set-tiktok" type="text" placeholder="es. @tuonome" />
+            </label>
+          </div>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Kick (nome canale o ID)
+              <input id="set-kick" type="text" placeholder="es. tuonome" />
+            </label>
+            <label class="omni-set-field">
+              YouTube (diretto senza API Key!)
+              <input id="set-yt-target" type="text" placeholder="es. @tuocanale o link live" />
+            </label>
+          </div>
+          <label class="omni-set-field">
+            TikTok EulerStream API Key (OPZIONALE — lascia vuoto: solo se appare "limite temporaneo")
+            <input id="set-tiktok-sign-key" type="password" placeholder="Opzionale (gratis su eulerstream.com)" />
+          </label>
+          <label class="omni-set-field">
+            YouTube API Key (OPZIONALE — lascia vuoto per modalità diretta senza limiti quota)
+            <input id="set-yt-key" type="password" placeholder="Opzionale (AIzaSy...)" />
+          </label>
+          <label class="omni-set-field">
+            StreamElements JWT Token (1 o più separati da virgola — Follow/Sub/Tip/Bits/Raid)
+            <input id="set-se-jwt" type="password" placeholder="Account Settings → Channels → Show Secrets → JWT" />
+          </label>
+        </div>
+        </div>
+
+        <div class="omni-set-panel" data-set-panel="token">
+        <div class="omni-set-group">
+          <div class="omni-set-title">Scrittura in Chat & Moderazione (Auto-Refresh — v3.0)</div>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Twitch OAuth Client ID (Auto-Refresh)
+              <input id="set-twitch-client-id" type="text" placeholder="da dev.twitch.tv/console/apps" />
+            </label>
+            <label class="omni-set-field">
+              Twitch OAuth Client Secret
+              <input id="set-twitch-client-secret" type="password" placeholder="Client Secret Twitch" />
+            </label>
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="btn-twitch-oauth-connect" class="omni-set-btn primary" style="background:#7c3aed;border-color:#a78bfa;">🔑 Collega Twitch (Auto-Refresh)</button>
+          </div>
+          <div id="twitch-refresh-status" class="omni-set-hint">
+            Rinnovo automatico Twitch: non configurato (Redirect URL su dev.twitch.tv: <code>http://localhost:17420/api/auth/twitch/callback</code>).
+          </div>
+          <label class="omni-set-field">
+            Twitch OAuth Token (manuale / auto)
+            <input id="set-twitch-oauth" type="password" placeholder="Si compila da solo con Auto-Refresh (oppure oauth:...)" />
+          </label>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              YouTube OAuth Client ID (Auto-Refresh)
+              <input id="set-yt-client-id" type="text" placeholder="...apps.googleusercontent.com" />
+            </label>
+            <label class="omni-set-field">
+              YouTube OAuth Client Secret
+              <input id="set-yt-client-secret" type="password" placeholder="GOCSPX-..." />
+            </label>
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="btn-yt-oauth-connect" class="omni-set-btn primary">🔑 Collega YouTube (Auto-Refresh)</button>
+          </div>
+          <div id="yt-refresh-status" class="omni-set-hint">
+            Rinnovo automatico YouTube: non configurato (inserisci Client ID + Secret e clicca Collega).
+          </div>
+          <label class="omni-set-field">
+            YouTube OAuth Token (manuale / auto)
+            <input id="set-yt-oauth" type="password" placeholder="Si compila da solo con Auto-Refresh" />
+          </label>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Kick OAuth Client ID (Auto-Refresh)
+              <input id="set-kick-client-id" type="text" placeholder="da kick.com/settings/developer" />
+            </label>
+            <label class="omni-set-field">
+              Kick OAuth Client Secret
+              <input id="set-kick-client-secret" type="password" placeholder="Client Secret Kick" />
+            </label>
+          </div>
+          <div class="omni-set-actions">
+            <button type="button" id="btn-kick-oauth-connect" class="omni-set-btn primary">🔑 Collega Kick (Auto-Refresh)</button>
+          </div>
+          <div id="kick-refresh-status" class="omni-set-hint">
+            Rinnovo automatico Kick: non configurato (Redirect URL: <code>http://localhost:17420/api/auth/kick/callback</code>).
+          </div>
+          <label class="omni-set-field">
+            Kick API Token (manuale / auto)
+            <input id="set-kick-oauth" type="password" placeholder="Si compila da solo con Auto-Refresh" />
+          </label>
+          <label class="omni-set-check">
+            <input type="checkbox" id="set-composer" checked /> Mostra barra di scrittura Multichat in basso
+          </label>
+        </div>
+        </div>
+
+        <div class="omni-set-panel" data-set-panel="obs">
+        <div class="omni-set-group">
+          <div class="omni-set-title">Integrazione OBS Studio (Auto-Connect & Sync Live!)</div>
+          <div class="omni-obs-box">
+            <div><strong>⚡ Pannello OBS Auto-Connect</strong> <em>(si accende da solo appena apri OmniChat!)</em>:</div>
+            <div class="omni-obs-row">
+              <code id="obs-dock-auto-url">file:///.../obs-dock.html</code>
+              <button type="button" class="omni-copy-mini" data-copy="obs-dock-auto-url">Copia</button>
+            </div>
+            <div><strong>⚡ Overlay Chat OBS Auto-Connect</strong> <em>(Fonti → Browser → URL o File locale)</em>:</div>
+            <div class="omni-obs-row">
+              <code id="obs-overlay-auto-url">file:///.../obs-overlay.html</code>
+              <button type="button" class="omni-copy-mini" data-copy="obs-overlay-auto-url">Copia</button>
+            </div>
+            <div><strong>⚡ Solo Contatore Spect OBS Auto-Connect</strong> <em>(Widget spettatori separato!)</em>:</div>
+            <div class="omni-obs-row">
+              <code id="obs-viewers-auto-url">file:///.../obs-viewers.html</code>
+              <button type="button" class="omni-copy-mini" data-copy="obs-viewers-auto-url">Copia</button>
+            </div>
+            <div><strong>⚡ Overlay OBS Audio / TTS (Invisibile)</strong> <em>(Spunta "Controlla audio tramite OBS"!)</em>:</div>
+            <div class="omni-obs-row">
+              <code id="obs-tts-auto-url">file:///.../obs-tts.html</code>
+              <button type="button" class="omni-copy-mini" data-copy="obs-tts-auto-url">Copia</button>
+            </div>
+            <div><strong>⚡ Overlay OBS Solo Suoni (Invisibile)</strong> <em>(Fader Mixer separato solo per i Suoni!)</em>:</div>
+            <div class="omni-obs-row">
+              <code id="obs-sounds-auto-url">file:///.../obs-sounds.html</code>
+              <button type="button" class="omni-copy-mini" data-copy="obs-sounds-auto-url">Copia</button>
+            </div>
+            <div class="omni-set-hint">
+              Usa i link <strong>⚡ Auto-Connect</strong> sopra: così OBS non dà mai errore anche se lo apri prima di OmniChat e si sincronizza da solo appena accendi l'app!
+            </div>
+            <details style="margin-top: 6px">
+              <summary style="cursor: pointer; font-size: 11px; color: #94a3b8; user-select: none">URL Diretti (Avanzati — solo se apri sempre OmniChat prima di OBS)</summary>
+              <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 6px">
+                <div class="omni-obs-row">
+                  <code id="obs-dock-url">http://127.0.0.1:17420/</code>
+                  <button type="button" class="omni-copy-mini" data-copy="obs-dock-url">Copia</button>
+                </div>
+                <div class="omni-obs-row">
+                  <code id="obs-overlay-url">http://127.0.0.1:17420/?overlay=1</code>
+                  <button type="button" class="omni-copy-mini" data-copy="obs-overlay-url">Copia</button>
+                </div>
+                <div class="omni-obs-row">
+                  <code id="obs-viewers-url">http://127.0.0.1:17420/?viewers=1</code>
+                  <button type="button" class="omni-copy-mini" data-copy="obs-viewers-url">Copia</button>
+                </div>
+                <div class="omni-obs-row">
+                  <code id="obs-tts-url">http://127.0.0.1:17420/?tts=1</code>
+                  <button type="button" class="omni-copy-mini" data-copy="obs-tts-url">Copia</button>
+                </div>
+                <div class="omni-obs-row">
+                  <code id="obs-sounds-url">http://127.0.0.1:17420/?sounds=1</code>
+                  <button type="button" class="omni-copy-mini" data-copy="obs-sounds-url">Copia</button>
+                </div>
+              </div>
+            </details>
+            <div class="omni-set-hint">
+              Cartella temi extra (.css): <span id="themes-dir-label">themes/</span>
+            </div>
+            <div class="omni-set-actions" style="margin-top: 4px">
+              <button type="button" id="btn-open-obs-folder" class="omni-set-btn">📁 File OBS</button>
+              <button type="button" id="btn-open-themes" class="omni-set-btn">📁 Cartella temi</button>
+              <button type="button" id="btn-create-theme" class="omni-set-btn">+ Crea tema</button>
+              <button type="button" id="btn-reload-themes" class="omni-set-btn">↻ Ricarica</button>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div class="omni-set-panel" data-set-panel="aspetto">
+        <div class="omni-set-group">
+          <div class="omni-set-title">Stile Interfaccia (App Desktop & Pannello OBS)</div>
+          <label class="omni-set-field">
+            Tema Grafico Interfaccia (sincronizzato live anche su OBS!)
+            <select id="set-ui-style">
+              <option value="obsidian" selected>1. Obsidian Studio (Discord / Linear Pro)</option>
+              <option value="cyber">2. Cyber Glass (Vetro Smerigliato + Neon)</option>
+              <option value="carbon">3. Carbon Minimal (Grafite Opaco OBS Pro)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="omni-set-group">
+          <div class="omni-set-title">Aspetto Chat e Filtri</div>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Font (<span id="set-fontsize-lbl">14px</span>)
+              <input id="set-fontsize" type="range" min="11" max="48" value="14" />
+            </label>
+            <label class="omni-set-field">
+              Densità
+              <select id="set-density">
+                <option value="compact">Compatto</option>
+                <option value="normal" selected>Normale</option>
+                <option value="spacious">Ampio</option>
+              </select>
+            </label>
+            <label class="omni-set-field">
+              Direzione
+              <select id="set-layout">
+                <option value="bottom-up" selected>Dal basso</option>
+                <option value="top-down">Dall'alto</option>
+              </select>
+            </label>
+            <label class="omni-set-field">
+              Animazione
+              <select id="set-anim">
+                <option value="slide" selected>Slide</option>
+                <option value="pop">Pop</option>
+                <option value="fade">Fade</option>
+                <option value="rise">Rise</option>
+                <option value="none">Nessuna</option>
+              </select>
+            </label>
+          </div>
+          <div class="omni-set-checks">
+            <label class="omni-set-check"><input type="checkbox" id="set-timestamp" /> Orario</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-badges" checked /> Badge Ruoli</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-hidecmd" checked /> Nascondi !comandi</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-ttlikes" /> Like TikTok</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-overlay-dots" checked /> Overlay OBS: solo puntino colorato</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-show-viewers" checked /> Contatore spect in App / Pannello OBS</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-overlay-viewers" /> Contatore spect anche nell'Overlay Chat OBS</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-viewer-breakdown" checked /> Dettaglio spect per piattaforma (TW/YT/KK/TT)</label>
+          </div>
+          <label class="omni-set-field">
+            Bot / Utenti ignorati (separati da virgola — lascia vuoto per mostrare tutti i bot)
+            <input id="set-ignored" type="text" placeholder="es. streamelements, nightbot, botrix, moobot" />
+          </label>
+        </div>
+        </div>
+
+        <div class="omni-set-panel" data-set-panel="suoni">
+        <div class="omni-set-group">
+          <div class="omni-set-title">🔊 Suoni Notifica — Carica i tuoi MP3 / WAV!</div>
+          <input id="input-sound-file" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" style="display: none" />
+          <label class="omni-set-field">
+            Suono Messaggi Chat
+            <div class="omni-obs-row">
+              <select id="set-sound-chat" style="flex: 1"></select>
+              <button type="button" id="btn-upload-sound-chat" class="omni-copy-mini" title="Carica un file MP3 o WAV dal PC per la Chat">⬆ MP3/WAV</button>
+              <button type="button" id="btn-test-sound-chat" class="omni-copy-mini" title="Ascolta anteprima">🔊</button>
+            </div>
+          </label>
+          <label class="omni-set-field">
+            Suono Eventi Feed (Follow, Sub, Gift, Tip, Raid)
+            <div class="omni-obs-row">
+              <select id="set-sound-feed" style="flex: 1"></select>
+              <button type="button" id="btn-upload-sound-feed" class="omni-copy-mini" title="Carica un file MP3 o WAV dal PC per il Feed">⬆ MP3/WAV</button>
+              <button type="button" id="btn-test-sound-feed" class="omni-copy-mini" title="Ascolta anteprima">🔊</button>
+            </div>
+          </label>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Volume (<span id="set-sound-vol-lbl">75%</span>)
+              <input id="set-sound-vol" type="range" min="0" max="100" value="75" />
+            </label>
+            <label class="omni-set-field">
+              Dove riprodurre i Suoni (senza eco)
+              <select id="set-sound-output">
+                <option value="desktop" selected>Solo App Desktop</option>
+                <option value="dock">Solo Pannello OBS (Dock)</option>
+                <option value="sounds-overlay">Solo Overlay OBS Suoni (Consigliato Live)</option>
+                <option value="tts-overlay">Solo Overlay OBS TTS</option>
+                <option value="overlay">Solo Overlay OBS Chat</option>
+                <option value="desktop-sounds">App Desktop + Overlay Suoni</option>
+                <option value="dock-sounds">Pannello OBS + Overlay Suoni</option>
+                <option value="desktop-tts">App Desktop + Overlay TTS</option>
+                <option value="dock-tts">Pannello OBS + Overlay TTS</option>
+                <option value="desktop-overlay">App Desktop + Overlay Chat</option>
+                <option value="dock-overlay">Pannello OBS + Overlay Chat</option>
+                <option value="all">Ovunque (Tutte le finestre)</option>
+              </select>
+            </label>
+          </div>
+          <div id="custom-sounds-list" class="omni-custom-themes-list"></div>
+          <div class="omni-set-actions" style="margin-top: 2px">
+            <button type="button" id="btn-open-sounds-folder" class="omni-set-btn">📁 Cartella suoni</button>
+            <button type="button" id="btn-reload-sounds" class="omni-set-btn">↻ Ricarica suoni</button>
+          </div>
+          <div class="omni-set-hint">
+            Carica qualsiasi <strong>.mp3</strong> o <strong>.wav</strong> (es. tasto meccanico reale, macchina da scrivere, notifica): viene salvato e sincronizzato subito anche con OBS!
+          </div>
+        </div>
+
+        <div class="omni-set-group">
+          <div class="omni-set-title">🗣️ Lettore Vocale (TTS) — Chat & Feed (Gratis)</div>
+          <label class="omni-set-check">
+            <input type="checkbox" id="set-tts-enabled" /> <strong>Attiva Lettore Vocale (TTS)</strong>
+          </label>
+          <div class="omni-set-checks">
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-chat" checked /> Leggi Chat</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-feed" checked /> Leggi Feed</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-user" checked /> Leggi nome utente</label>
+          </div>
+          <div class="omni-set-title" style="margin-top: 2px">Piattaforme da leggere</div>
+          <div class="omni-set-checks">
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-twitch" checked /> 🟣 Twitch</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-youtube" checked /> 🔴 YouTube</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-kick" checked /> 🟢 Kick</label>
+            <label class="omni-set-check"><input type="checkbox" id="set-tts-tiktok" checked /> 🎵 TikTok</label>
+          </div>
+          <label class="omni-set-field">
+            Voce del PC (Windows / Italiano)
+            <div class="omni-obs-row">
+              <select id="set-tts-voice" style="flex: 1"></select>
+              <button type="button" id="btn-tts-test" class="omni-copy-mini" title="Prova voce">🔊 Prova</button>
+              <button type="button" id="btn-tts-stop" class="omni-copy-mini" style="background:#dc2626;border-color:#fca5a5" title="Zittisci subito">⏹</button>
+            </div>
+          </label>
+          <div class="omni-set-grid">
+            <label class="omni-set-field">
+              Velocità (<span id="set-tts-rate-lbl">1.0x</span>)
+              <input id="set-tts-rate" type="range" min="70" max="160" value="100" />
+            </label>
+            <label class="omni-set-field">
+              Volume Voce (<span id="set-tts-vol-lbl">85%</span>)
+              <input id="set-tts-vol" type="range" min="0" max="100" value="85" />
+            </label>
+          </div>
+          <label class="omni-set-field">
+            Dove riprodurre la voce TTS (senza eco)
+            <select id="set-tts-output">
+              <option value="desktop" selected>Solo App Desktop</option>
+              <option value="dock">Solo Pannello OBS (Dock)</option>
+              <option value="tts-overlay">Solo Overlay OBS TTS (Consigliato Live)</option>
+              <option value="sounds-overlay">Solo Overlay OBS Suoni</option>
+              <option value="overlay">Solo Overlay OBS Chat</option>
+              <option value="desktop-tts">App Desktop + Overlay TTS</option>
+              <option value="dock-tts">Pannello OBS + Overlay TTS</option>
+              <option value="desktop-sounds">App Desktop + Overlay Suoni</option>
+              <option value="dock-sounds">Pannello OBS + Overlay Suoni</option>
+              <option value="desktop-overlay">App Desktop + Overlay Chat</option>
+              <option value="dock-overlay">Pannello OBS + Overlay Chat</option>
+              <option value="all">Ovunque (Tutte le finestre)</option>
+            </select>
+          </label>
+          <div class="omni-set-hint">
+            Per avere il TTS su un fader separato nel Mixer di OBS, aggiungi <strong>obs-tts.html</strong> (da <em>⚙ → OBS</em>) con <strong>Controlla audio tramite OBS</strong> e scegli <strong>Solo Overlay OBS Audio/TTS</strong>!
+          </div>
+        </div>
+        </div>
+
+        <div class="omni-set-actions">
+          <button type="button" id="btn-save-connect" class="omni-set-btn primary">Salva e Connetti</button>
+          <button type="button" id="btn-test-burst" class="omni-set-btn">Test Chat + Feed</button>
+        </div>
+      </div>
+
+      <div id="omni-viewer-bar" class="omni-viewer-bar" aria-label="Contatore Spettatori Live">
+        <span class="omni-viewer-total">
+          <span id="omni-viewer-live-dot" class="omni-viewer-live-dot"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="omni-viewer-total-num">0</span>
+        </span>
+        <span class="omni-viewer-sep"></span>
+        <span id="omni-viewer-breakdown" class="omni-viewer-breakdown">
+          <span class="omni-viewer-offline">Offline</span>
+        </span>
+      </div>
+
+      <div id="omni-status-bar" class="omni-status-bar" aria-hidden="true"></div>
+      <div id="omni-stream" class="omni-stream" role="log" aria-live="polite"></div>
+
+      <!-- Toast di conferma/errore per invio messaggi e moderazione -->
+      <div id="omni-toast" class="omni-toast" role="status" aria-live="polite"></div>
+
+      <!-- Barra di scrittura Multichat in basso (Tutte: TW+YT+KK tranne TikTok) -->
+      <div id="omni-composer" class="omni-composer" aria-label="Scrivi in chat">
+        <div class="omni-composer-row">
+          <select id="omni-send-target" class="omni-composer-select" title="Dove inviare il messaggio">
+            <option value="all" selected>Tutte (TW+YT+KK)</option>
+            <option value="twitch">Solo Twitch</option>
+            <option value="youtube">Solo YouTube</option>
+            <option value="kick">Solo Kick</option>
+          </select>
+          <input
+            id="omni-send-input"
+            class="omni-composer-input"
+            type="text"
+            placeholder="Scrivi in chat (Invio per spedire)..."
+            autocomplete="off"
+          />
+          <button type="button" id="omni-send-btn" class="omni-composer-send" title="Invia messaggio">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span>Invia</span>
+          </button>
+          <button
+            type="button"
+            id="omni-open-tiktok"
+            class="omni-composer-tt"
+            title="Apri la tua Live TikTok nel browser per rispondere/moderare"
+          >
+            TT ↗
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./sounds.js"></script>
+    <script src="./widget.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

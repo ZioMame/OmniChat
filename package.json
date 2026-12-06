@@ -1,0 +1,58 @@
+{
+  "name": "omnichat-desktop",
+  "version": "3.9.0",
+  "description": "OmniChat Desktop & OBS Dock — Multi-Platform Chat & Feed (Twitch, Kick, YouTube, TikTok, StreamElements)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/index.js",
+    "build:portable": "electron-builder --win portable",
+    "build:dir": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1",
+    "socket.io-client": "^2.5.0",
+    "tiktok-live-connector": "^2.5.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.omnichat.desktop",
+    "productName": "OmniChat",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "server/**/*",
+      "public/**/*",
+      "assets/**/*",
+      "themes/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "themes",
+        "to": "themes"
+      }
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "OmniChat-Portable-${version}.exe"
+    }
+  }
+}

@@ -1,0 +1,1057 @@
+/* ==========================================================================
+   StreamElements Multi-Platform Chat & Feed Widget
+   Piattaforme: Twitch | Kick | YouTube | TikTok
+   Stili inclusi: 10 temi pronti + Tema Custom + Sistema Modulare Estendibile
+   Incolla questo file nella scheda "CSS" del Custom Widget su StreamElements.
+   ========================================================================== */
+
+:root {
+  /* Colori ufficiali piattaforme */
+  --plat-twitch: #9146ff;
+  --plat-kick: #53fc18;
+  --plat-youtube: #ff0033;
+  --plat-tiktok: #fe2c55;
+  --plat-tiktok-alt: #25f4ee;
+  --plat-generic: #38bdf8;
+
+  /* Colori base eventi Feed */
+  --feed-follow: #38bdf8;
+  --feed-sub: #a855f7;
+  --feed-tip: #f59e0b;
+  --feed-raid: #ef4444;
+  --feed-gift: #ec4899;
+
+  /* Token di default del tema (sovrascritti dai blocchi [data-theme="..."]) */
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-head: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-size: 15px;
+
+  --card-bg: rgba(15, 18, 28, 0.85);
+  --card-border: 1px solid rgba(255, 255, 255, 0.12);
+  --card-radius: 12px;
+  --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --card-blur: 10px;
+  --card-padding-y: 10px;
+  --card-padding-x: 14px;
+  --card-gap: 8px;
+
+  --text-color: #f8fafc;
+  --text-muted: rgba(248, 250, 252, 0.65);
+  --username-color: #ffffff;
+
+  --feed-bg: rgba(145, 70, 255, 0.22);
+  --feed-border: 1px solid rgba(255, 255, 255, 0.25);
+  --feed-title-color: #ffffff;
+
+  /* Override Custom (popolati da JS tramite Fields) */
+  --custom-bg: rgba(18, 22, 36, 0.88);
+  --custom-border: #38bdf8;
+  --custom-text: #f8fafc;
+  --custom-feed-bg: rgba(56, 189, 248, 0.22);
+  --custom-radius: 12px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+.main-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  background: transparent;
+  overflow: hidden !important;
+  font-family: var(--font-body);
+  font-size: var(--font-size);
+  color: var(--text-color);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   LAYOUT CONTENITORE
+   ========================================================================== */
+
+.omni-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* Modalità Pannello OBS (Custom Browser Dock) */
+.omni-root[data-dock='true'] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: #131620 !important;
+  padding: 8px !important;
+}
+
+.omni-root[data-dock='true'] .omni-stream:empty::after {
+  content: 'Omni Multi-Chat & Feed pronto — in attesa di messaggi o eventi...';
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(148, 163, 184, 0.72);
+  border: 1px dashed rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+}
+
+.omni-dock-bar {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.omni-root[data-dock='true'][data-dock-controls='true'] .omni-dock-bar {
+  display: flex;
+}
+
+.omni-dock-select {
+  width: 100%;
+  background: #0c0f18;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.omni-dock-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.omni-dock-chip {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(226, 232, 240, 0.55);
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.omni-dock-chip.active {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.omni-dock-chip.plat-twitch.active {
+  background: var(--plat-twitch);
+}
+.omni-dock-chip.plat-kick.active {
+  background: var(--plat-kick);
+  color: #091305;
+}
+.omni-dock-chip.plat-youtube.active {
+  background: var(--plat-youtube);
+}
+.omni-dock-chip.plat-tiktok.active {
+  background: var(--plat-tiktok);
+}
+.omni-dock-chip.plat-feed.active {
+  background: #6366f1;
+}
+.omni-dock-chip.plat-clear {
+  margin-left: auto;
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+.omni-dock-chip.plat-clear:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
+
+.omni-root[data-dock='true'] .omni-stream {
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.omni-root[data-dock='true'][data-layout='bottom-up'] .omni-stream > :first-child {
+  margin-top: auto;
+}
+
+.omni-root[data-dock='true'] .omni-stream::-webkit-scrollbar {
+  width: 6px;
+}
+.omni-root[data-dock='true'] .omni-stream::-webkit-scrollbar-track {
+  background: transparent;
+}
+.omni-root[data-dock='true'] .omni-stream::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.omni-status-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  z-index: 5;
+}
+
+.omni-status-bar.visible {
+  display: flex;
+}
+
+.omni-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(10, 12, 18, 0.78);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.omni-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.omni-status-dot.connected {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.omni-status-dot.connecting {
+  background: #f59e0b;
+}
+
+.omni-status-dot.error {
+  background: #ef4444;
+}
+
+.omni-stream {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+.omni-root[data-layout='top-down'] .omni-stream {
+  justify-content: flex-start;
+}
+
+.omni-root[data-align='right'] .omni-stream {
+  align-items: flex-end;
+}
+
+.omni-root[data-align='left'] .omni-stream {
+  align-items: flex-start;
+}
+
+/* Densità */
+.omni-root[data-density='compact'] {
+  --card-padding-y: 6px;
+  --card-padding-x: 10px;
+  --card-gap: 5px;
+}
+
+.omni-root[data-density='spacious'] {
+  --card-padding-y: 13px;
+  --card-padding-x: 18px;
+  --card-gap: 12px;
+}
+
+/* ==========================================================================
+   ITEM BASE (CHAT & FEED)
+   ========================================================================== */
+
+.omni-item {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  flex-shrink: 0;
+  padding: var(--card-padding-y) var(--card-padding-x);
+  background: var(--card-bg);
+  border: var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  color: var(--text-color);
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  --accent: var(--plat-generic);
+}
+
+.omni-item[data-platform='twitch'] {
+  --accent: var(--plat-twitch);
+}
+.omni-item[data-platform='kick'] {
+  --accent: var(--plat-kick);
+}
+.omni-item[data-platform='youtube'] {
+  --accent: var(--plat-youtube);
+}
+.omni-item[data-platform='tiktok'] {
+  --accent: var(--plat-tiktok);
+}
+
+.omni-item.leaving {
+  opacity: 0 !important;
+  transform: translateY(-8px) scale(0.97) !important;
+}
+
+/* Header messaggio chat */
+.omni-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.omni-root[data-align='right'] .omni-header {
+  justify-content: flex-end;
+}
+
+.omni-root[data-align='right'] .omni-message {
+  text-align: right;
+}
+
+.omni-platform {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max(26px, 1.3em);
+  height: max(26px, 1.3em);
+  border-radius: 7px;
+  background: var(--accent);
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.omni-item[data-platform='kick'] .omni-platform {
+  color: #091305;
+}
+
+.omni-platform svg {
+  width: 64%;
+  height: 64%;
+  display: block;
+}
+
+.omni-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.omni-badge-img {
+  height: 1.1em;
+  width: auto;
+  vertical-align: middle;
+  border-radius: 3px;
+}
+
+/* Avatar / logo canale di origine in Chat Condivisa Twitch (v3.1) */
+.omni-source-channel {
+  width: max(28px, 1.45em);
+  height: max(28px, 1.45em);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(145, 70, 255, 0.9);
+  box-shadow: 0 0 8px rgba(145, 70, 255, 0.5);
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.omni-source-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08em 0.45em;
+  border-radius: 999px;
+  font-size: 0.65em;
+  font-weight: 700;
+  background: rgba(145, 70, 255, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #e9d5ff;
+  flex-shrink: 0;
+}
+
+.omni-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1em 0.45em;
+  border-radius: 4px;
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+}
+
+.omni-role-pill.role-broadcaster {
+  background: #ef4444;
+  color: #fff;
+}
+.omni-role-pill.role-mod {
+  background: #10b981;
+  color: #052e16;
+}
+.omni-role-pill.role-vip {
+  background: #ec4899;
+  color: #fff;
+}
+.omni-role-pill.role-sub {
+  background: #8b5cf6;
+  color: #fff;
+}
+
+.omni-username {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1em;
+  color: var(--user-color, var(--username-color));
+  letter-spacing: 0.01em;
+}
+
+.omni-timestamp {
+  font-size: 0.72em;
+  color: var(--text-muted);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.omni-root[data-align='right'] .omni-timestamp {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.omni-message {
+  font-size: 0.98em;
+  line-height: 1.42;
+  color: var(--text-color);
+}
+
+.omni-message.is-action {
+  font-style: italic;
+  opacity: 0.92;
+}
+
+.omni-emote {
+  height: 1.45em;
+  width: auto;
+  vertical-align: middle;
+  margin: -0.2em 2px 0;
+}
+
+/* ==========================================================================
+   CARD FEED EVENTI (Follow, Sub, Tip, SuperChat, Raid, Gift)
+   ========================================================================== */
+
+.omni-item.is-feed {
+  background: var(--feed-bg);
+  border: var(--feed-border);
+}
+
+.omni-item.is-feed[data-feed-type='follow'] {
+  --feed-accent: var(--feed-follow);
+}
+.omni-item.is-feed[data-feed-type='sub'] {
+  --feed-accent: var(--feed-sub);
+}
+.omni-item.is-feed[data-feed-type='tip'],
+.omni-item.is-feed[data-feed-type='cheer'],
+.omni-item.is-feed[data-feed-type='superchat'] {
+  --feed-accent: var(--feed-tip);
+}
+.omni-item.is-feed[data-feed-type='raid'] {
+  --feed-accent: var(--feed-raid);
+}
+.omni-item.is-feed[data-feed-type='gift'],
+.omni-item.is-feed[data-feed-type='like'] {
+  --feed-accent: var(--feed-gift);
+}
+
+.omni-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.omni-feed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--feed-accent, var(--accent));
+  color: #ffffff;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.omni-feed-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.omni-feed-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.omni-feed-tag {
+  font-family: var(--font-head);
+  font-size: 0.72em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--feed-accent, var(--accent));
+  color: #ffffff;
+}
+
+.omni-feed-headline {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 0.98em;
+  color: var(--feed-title-color);
+  margin-top: 2px;
+}
+
+.omni-feed-amount {
+  font-weight: 800;
+  color: var(--feed-accent, var(--accent));
+  white-space: nowrap;
+}
+
+.omni-feed-subtext {
+  margin-top: 4px;
+  font-size: 0.88em;
+  color: var(--text-color);
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   ANIMAZIONI INGRESSO
+   ========================================================================== */
+
+@keyframes omni-anim-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes omni-anim-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes omni-anim-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes omni-anim-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes omni-anim-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.omni-root[data-anim='slide'] .omni-item {
+  animation: omni-anim-slide 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.omni-root[data-anim='slide'][data-align='right'] .omni-item {
+  animation: omni-anim-slide-right 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.omni-root[data-anim='pop'] .omni-item {
+  animation: omni-anim-pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.omni-root[data-anim='fade'] .omni-item {
+  animation: omni-anim-fade 0.28s ease-out forwards;
+}
+.omni-root[data-anim='rise'] .omni-item {
+  animation: omni-anim-rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   TEMA 01: NEON CYBER
+   ========================================================================== */
+
+.omni-root[data-theme='neon-cyber'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Orbitron', sans-serif;
+  --card-bg: linear-gradient(135deg, rgba(10, 12, 26, 0.92), rgba(18, 12, 34, 0.88));
+  --card-border: 1px solid rgba(0, 240, 255, 0.38);
+  --card-radius: 6px;
+  --card-shadow: 0 0 18px rgba(0, 240, 255, 0.14), inset 0 0 14px rgba(145, 70, 255, 0.08);
+  --text-color: #ecfeff;
+  --feed-bg: linear-gradient(135deg, rgba(22, 10, 44, 0.94), rgba(8, 36, 52, 0.92));
+  --feed-border: 1px solid rgba(244, 63, 94, 0.72);
+}
+
+.omni-root[data-theme='neon-cyber'] .omni-item {
+  border-left: 3px solid var(--accent);
+}
+
+.omni-root[data-theme='neon-cyber'] .omni-username {
+  font-size: 0.9em;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+}
+
+.omni-root[data-theme='neon-cyber'] .omni-item.is-feed {
+  border-left: 4px solid var(--feed-accent, #00f0ff);
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.28);
+}
+
+/* ==========================================================================
+   TEMA 02: GLASS AURORA
+   ========================================================================== */
+
+.omni-root[data-theme='glass-aurora'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Inter', sans-serif;
+  --card-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(192, 232, 255, 0.08));
+  --card-border: 1px solid rgba(255, 255, 255, 0.28);
+  --card-radius: 18px;
+  --card-blur: 16px;
+  --card-shadow: 0 8px 28px rgba(15, 23, 42, 0.32);
+  --text-color: #ffffff;
+  --feed-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(236, 72, 153, 0.3));
+  --feed-border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.omni-root[data-theme='glass-aurora'] .omni-platform {
+  border-radius: 999px;
+}
+
+.omni-root[data-theme='glass-aurora'] .omni-message {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   TEMA 03: MINIMAL CLEAN
+   ========================================================================== */
+
+.omni-root[data-theme='minimal-clean'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Inter', sans-serif;
+  --card-bg: rgba(15, 17, 21, 0.72);
+  --card-border: 0 solid transparent;
+  --card-radius: 6px;
+  --card-blur: 8px;
+  --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --text-color: #f1f5f9;
+  --feed-bg: rgba(24, 27, 34, 0.88);
+  --feed-border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.omni-root[data-theme='minimal-clean'] .omni-item {
+  border-left: 3px solid var(--accent);
+}
+
+.omni-root[data-theme='minimal-clean'] .omni-item.is-feed {
+  border-left: 4px solid var(--feed-accent, #38bdf8);
+}
+
+/* ==========================================================================
+   TEMA 04: RETRO ARCADE (8-BIT PIXEL)
+   ========================================================================== */
+
+.omni-root[data-theme='retro-arcade'] {
+  --font-body: 'JetBrains Mono', monospace;
+  --font-head: 'Press Start 2P', monospace;
+  --card-bg: rgba(16, 12, 34, 0.94);
+  --card-border: 3px solid #facc15;
+  --card-radius: 0px;
+  --card-blur: 0px;
+  --card-shadow: 4px 4px 0px #000000;
+  --text-color: #fef9c3;
+  --feed-bg: rgba(45, 10, 62, 0.96);
+  --feed-border: 3px solid #22d3ee;
+}
+
+.omni-root[data-theme='retro-arcade'] .omni-item {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  border-color: var(--accent);
+}
+
+.omni-root[data-theme='retro-arcade'] .omni-username {
+  font-size: 0.72em;
+  line-height: 1.5;
+}
+
+.omni-root[data-theme='retro-arcade'] .omni-platform,
+.omni-root[data-theme='retro-arcade'] .omni-feed-icon,
+.omni-root[data-theme='retro-arcade'] .omni-feed-tag {
+  border-radius: 0px;
+}
+
+.omni-root[data-theme='retro-arcade'] .omni-feed-tag {
+  font-size: 0.58em;
+  padding: 4px 7px;
+}
+
+/* ==========================================================================
+   TEMA 05: COZY PASTEL
+   ========================================================================== */
+
+.omni-root[data-theme='cozy-pastel'] {
+  --font-body: 'Fredoka', sans-serif;
+  --font-head: 'Fredoka', sans-serif;
+  --card-bg: rgba(255, 249, 242, 0.94);
+  --card-border: 2px solid #f5d0fe;
+  --card-radius: 22px;
+  --card-blur: 4px;
+  --card-shadow: 0 6px 18px rgba(139, 92, 246, 0.16);
+  --text-color: #3b2f4a;
+  --text-muted: rgba(59, 47, 74, 0.6);
+  --username-color: #6d28d9;
+  --feed-bg: linear-gradient(135deg, #fff1f2, #f5f3ff);
+  --feed-border: 2px solid #f9a8d4;
+  --feed-title-color: #4c1d95;
+}
+
+.omni-root[data-theme='cozy-pastel'] .omni-item {
+  border-bottom-left-radius: 6px;
+}
+
+.omni-root[data-theme='cozy-pastel'][data-align='right'] .omni-item {
+  border-bottom-left-radius: var(--card-radius);
+  border-bottom-right-radius: 6px;
+}
+
+.omni-root[data-theme='cozy-pastel'] .omni-username {
+  filter: brightness(0.76) saturate(1.15);
+}
+
+.omni-root[data-theme='cozy-pastel'] .omni-role-pill {
+  background: rgba(109, 40, 217, 0.12);
+  color: #5b21b6;
+}
+
+/* ==========================================================================
+   TEMA 06: ESPORTS TACTICAL HUD
+   ========================================================================== */
+
+.omni-root[data-theme='esports-hud'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Rajdhani', sans-serif;
+  --card-bg: linear-gradient(90deg, rgba(12, 16, 23, 0.95), rgba(22, 29, 41, 0.9));
+  --card-border: 1px solid rgba(255, 255, 255, 0.12);
+  --card-radius: 2px;
+  --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --text-color: #f8fafc;
+  --feed-bg: linear-gradient(90deg, rgba(30, 14, 24, 0.96), rgba(15, 23, 42, 0.94));
+  --feed-border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.omni-root[data-theme='esports-hud'] .omni-item {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  border-left: 5px solid var(--accent);
+  padding-left: 16px;
+}
+
+.omni-root[data-theme='esports-hud'] .omni-username {
+  font-size: 1.12em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.omni-root[data-theme='esports-hud'] .omni-item.is-feed {
+  border-left: 5px solid var(--feed-accent, #facc15);
+}
+
+/* ==========================================================================
+   TEMA 07: MANGA POP COMIC
+   ========================================================================== */
+
+.omni-root[data-theme='manga-comic'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Fredoka', sans-serif;
+  --card-bg: #fffdf7;
+  --card-border: 3px solid #111115;
+  --card-radius: 10px;
+  --card-blur: 0px;
+  --card-shadow: 5px 5px 0px #111115;
+  --text-color: #111115;
+  --text-muted: #52525b;
+  --username-color: #111115;
+  --feed-bg: #fde047;
+  --feed-border: 3px solid #111115;
+  --feed-title-color: #111115;
+}
+
+.omni-root[data-theme='manga-comic'] .omni-item {
+  background-image: radial-gradient(rgba(17, 17, 21, 0.07) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+
+.omni-root[data-theme='manga-comic'] .omni-username {
+  background: var(--accent);
+  color: #ffffff !important;
+  padding: 1px 8px;
+  border-radius: 5px;
+  border: 2px solid #111115;
+  font-size: 0.92em;
+}
+
+.omni-root[data-theme='manga-comic'] .omni-item[data-platform='kick'] .omni-username {
+  color: #091305 !important;
+}
+
+.omni-root[data-theme='manga-comic'] .omni-feed-tag {
+  border: 2px solid #111115;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   TEMA 08: LUXURY NOIR & GOLD
+   ========================================================================== */
+
+.omni-root[data-theme='luxury-gold'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Playfair Display', Georgia, serif;
+  --card-bg: linear-gradient(145deg, rgba(12, 11, 14, 0.94), rgba(22, 19, 16, 0.92));
+  --card-border: 1px solid rgba(212, 175, 55, 0.45);
+  --card-radius: 8px;
+  --card-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(247, 226, 150, 0.25);
+  --text-color: #f5f0e6;
+  --text-muted: rgba(212, 175, 55, 0.72);
+  --username-color: #f3d27a;
+  --feed-bg: linear-gradient(135deg, rgba(44, 34, 14, 0.95), rgba(18, 15, 11, 0.96));
+  --feed-border: 1px solid #d4af37;
+  --feed-title-color: #fbe49e;
+}
+
+.omni-root[data-theme='luxury-gold'] .omni-username {
+  color: #f3d27a !important;
+  font-size: 1.06em;
+  letter-spacing: 0.02em;
+}
+
+.omni-root[data-theme='luxury-gold'] .omni-feed-icon {
+  background: linear-gradient(135deg, #d4af37, #9a741b);
+  color: #111;
+}
+
+.omni-root[data-theme='luxury-gold'] .omni-feed-tag {
+  background: rgba(212, 175, 55, 0.2);
+  border: 1px solid #d4af37;
+  color: #fbe49e;
+}
+
+/* ==========================================================================
+   TEMA 09: TERMINAL MATRIX (CLI HACKER)
+   ========================================================================== */
+
+.omni-root[data-theme='terminal-hacker'] {
+  --font-body: 'JetBrains Mono', monospace;
+  --font-head: 'JetBrains Mono', monospace;
+  --card-bg: rgba(4, 12, 7, 0.92);
+  --card-border: 1px solid rgba(34, 197, 94, 0.45);
+  --card-radius: 4px;
+  --card-blur: 4px;
+  --card-shadow: 0 0 14px rgba(34, 197, 94, 0.14);
+  --text-color: #bbf7d0;
+  --text-muted: rgba(74, 222, 128, 0.65);
+  --username-color: #4ade80;
+  --feed-bg: rgba(6, 26, 14, 0.95);
+  --feed-border: 1px solid #4ade80;
+  --feed-title-color: #86efac;
+}
+
+.omni-root[data-theme='terminal-hacker'] .omni-username::before {
+  content: '>';
+  margin-right: 6px;
+  color: #22c55e;
+}
+
+.omni-root[data-theme='terminal-hacker'] .omni-message::before {
+  content: '$ ';
+  color: rgba(74, 222, 128, 0.55);
+}
+
+.omni-root[data-theme='terminal-hacker'] .omni-platform {
+  border-radius: 2px;
+  border: 1px solid rgba(74, 222, 128, 0.5);
+}
+
+/* ==========================================================================
+   TEMA 10: LIQUID SUNSET (GRADIENTE ANIMATO)
+   ========================================================================== */
+
+@keyframes omni-liquid-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.omni-root[data-theme='liquid-gradient'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Inter', sans-serif;
+  --card-bg: linear-gradient(125deg, rgba(25, 16, 48, 0.9), rgba(45, 17, 58, 0.88), rgba(19, 34, 68, 0.9));
+  --card-border: 1px solid rgba(244, 114, 182, 0.45);
+  --card-radius: 16px;
+  --card-shadow: 0 10px 26px rgba(168, 85, 247, 0.24);
+  --text-color: #fdf4ff;
+  --feed-bg: linear-gradient(120deg, rgba(236, 72, 153, 0.85), rgba(139, 92, 246, 0.85), rgba(14, 165, 233, 0.85));
+  --feed-border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.omni-root[data-theme='liquid-gradient'] .omni-item {
+  background-size: 200% 200%;
+  animation-name: omni-anim-rise, omni-liquid-shift;
+  animation-duration: 0.32s, 8s;
+  animation-timing-function: ease-out, ease;
+  animation-iteration-count: 1, infinite;
+  animation-fill-mode: forwards, none;
+}
+
+/* ==========================================================================
+   TEMA CUSTOM (Configurabile dai colorpicker in StreamElements Fields)
+   ========================================================================== */
+
+.omni-root[data-theme='custom'] {
+  --card-bg: var(--custom-bg);
+  --card-border: 1px solid var(--custom-border);
+  --card-radius: var(--custom-radius);
+  --text-color: var(--custom-text);
+  --feed-bg: var(--custom-feed-bg);
+  --feed-border: 1px solid var(--custom-border);
+}
+
+/* Sincronizzazione istantanea visibilità su messaggi già renderizzati */
+.omni-root[data-show-timestamp='false'] .omni-timestamp {
+  display: none !important;
+}
+.omni-root[data-show-badges='false'] .omni-badges {
+  display: none !important;
+}
+.omni-root[data-hide-twitch='true'] .omni-item[data-platform='twitch'] {
+  display: none !important;
+}
+.omni-root[data-hide-kick='true'] .omni-item[data-platform='kick'] {
+  display: none !important;
+}
+.omni-root[data-hide-youtube='true'] .omni-item[data-platform='youtube'] {
+  display: none !important;
+}
+.omni-root[data-hide-tiktok='true'] .omni-item[data-platform='tiktok'] {
+  display: none !important;
+}
+.omni-root[data-hide-feed='true'] .omni-item.is-feed {
+  display: none !important;
+}
+
+/* ==========================================================================
+   === AGGIUNGI NUOVI STILI QUI (TEMPLATE PER TEMA #11, #12, ...) ===
+   Per creare un nuovo stile:
+   1. Duplica il blocco qui sotto cambiando "mio-nuovo-tema" nel nome scelto
+   2. Aggiungi "mio-nuovo-tema": "11 - Mio Nuovo Tema" in fields.json -> theme.options
+   3. (Opzionale) Registralo anche in THEME_REGISTRY dentro widget.js
+   ========================================================================== */
+
+/*
+.omni-root[data-theme='mio-nuovo-tema'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Inter', sans-serif;
+  --card-bg: rgba(20, 24, 38, 0.9);
+  --card-border: 2px solid #14b8a6;
+  --card-radius: 14px;
+  --card-shadow: 0 8px 24px rgba(20, 184, 166, 0.25);
+  --text-color: #f0fdfa;
+  --feed-bg: linear-gradient(135deg, rgba(13, 148, 136, 0.85), rgba(6, 95, 70, 0.9));
+  --feed-border: 2px solid #5eead4;
+}
+*/

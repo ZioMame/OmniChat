@@ -1,0 +1,21 @@
+/* Theme Name: 11 - Cyber Sakura (Tema Esterno) */
+/* Per aggiungere altri temi (#12, #13...), duplica questo file nella cartella "themes" e cambia nome e colori! */
+
+.omni-root[data-theme='cyber-sakura'] {
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Fredoka', sans-serif;
+  --card-bg: linear-gradient(135deg, rgba(34, 12, 32, 0.92), rgba(52, 16, 44, 0.88));
+  --card-border: 1px solid rgba(244, 114, 182, 0.55);
+  --card-radius: 16px;
+  --card-shadow: 0 8px 22px rgba(244, 114, 182, 0.22);
+  --text-color: #fdf2f8;
+  --text-muted: rgba(251, 207, 232, 0.72);
+  --username-color: #f9a8d4;
+  --feed-bg: linear-gradient(135deg, rgba(219, 39, 119, 0.9), rgba(147, 51, 234, 0.86));
+  --feed-border: 1px solid #fbcfe8;
+  --feed-title-color: #ffffff;
+}
+
+.omni-root[data-theme='cyber-sakura'] .omni-item {
+  border-left: 4px solid #f472b6;
+}
