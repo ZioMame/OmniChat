@@ -61,12 +61,13 @@ OmniChat genera automaticamente 5 file locali **Auto-Connect** che si collegano 
 
 ## Screenshot
 
-> *Sostituisci i file nella cartella `docs/` con i tuoi screenshot reali dell'app e dell'overlay OBS!*
+> <img width="461" height="792" alt="Omnichat Screen 2" src="https://github.com/user-attachments/assets/7309c099-686c-4a69-9f45-24be61b493d4" />
+<img width="466" height="806" alt="Omnichat Screen 1" src="https://github.com/user-attachments/assets/7fa3d186-cf04-4b83-8675-3c581920c173" />
+<img width="462" height="1024" alt="Omnichat Screen 3" src="https://github.com/user-attachments/assets/8c217fbd-e283-4c7d-ac0b-0528afd564f2" />
+
 
 <!--
-![OmniChat Desktop](docs/screenshot-desktop.png)
-![OmniChat OBS Overlay](docs/screenshot-overlay.png)
-![OmniChat Impostazioni](docs/screenshot-settings.png)
+
 -->
 
 ---
