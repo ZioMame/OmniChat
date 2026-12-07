@@ -5,97 +5,95 @@
 <h1 align="center">OmniChat</h1>
 
 <p align="center">
-  <strong>App Desktop &amp; Pannello OBS all-in-one per Multi-Platform Live Chat, Feed, TTS Neurale e Overlay</strong>
+  <strong>All-in-One Windows Desktop App &amp; OBS Studio Dock/Overlays for Multi-Platform Live Chat, Feed, Free Neural TTS &amp; Stream Management</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Versione-3.9.0-7c3aed?style=for-the-badge" alt="Versione 3.9.0" />
+  <img src="https://img.shields.io/badge/Version-4.0.1-7c3aed?style=for-the-badge" alt="Version 4.0.1" />
   <img src="https://img.shields.io/badge/Windows-Portable%20.exe-0ea5e9?style=for-the-badge&logo=windows" alt="Windows Portable" />
-  <img src="https://img.shields.io/badge/OBS%20Studio-Dock%20%2B%20Overlay-22c55e?style=for-the-badge" alt="OBS Studio" />
-  <img src="https://img.shields.io/badge/Licenza-MIT-f59e0b?style=for-the-badge" alt="Licenza MIT" />
+  <img src="https://img.shields.io/badge/OBS%20Studio-Dock%20%2B%205%20Overlays-22c55e?style=for-the-badge" alt="OBS Studio" />
+  <img src="https://img.shields.io/badge/Languages-IT%20%7C%20EN%20%7C%20FR%20%7C%20DE%20%7C%20ES-ec4899?style=for-the-badge" alt="5 Languages" />
+  <img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="MIT License" />
 </p>
 
 ---
 
-## Cos'è OmniChat?
+## What is OmniChat?
 
-**OmniChat** è un'applicazione Windows portatile (nessuna installazione richiesta) pensata per gli streamer che trasmettono in multistreaming su **Twitch, YouTube, Kick e TikTok**.
+**OmniChat** is a lightweight, portable Windows application (no installation required) built for multistreamers broadcasting across **Twitch, YouTube, Kick, and TikTok**.
 
-Riunisce in un'unica interfaccia moderna e sincronizzata in tempo reale con **OBS Studio** tutto quello che serve in live: chat unificata, feed eventi, scrittura multichat, moderazione rapida, lettore vocale TTS con voci neurali italiane gratuite, suoni personalizzati MP3/WAV, contatore spettatori e cambio titolo/gioco multipiattaforma.
+It combines everything you need during a live stream into one modern, real-time synced interface for both **Desktop** and **OBS Studio**: unified chat &amp; event feed, multistream chat composer, quick moderation, free natural neural Text-to-Speech (TTS), custom MP3/WAV notification sounds, live viewer counter, chatters list, and multi-platform stream title &amp; game management.
 
-> **Nota al primo avvio (Windows SmartScreen):** poiché l'eseguibile portatile non usa un certificato commerciale a pagamento, Windows potrebbe mostrare l'avviso *"PC protetto da Windows"*. Clicca **Ulteriori informazioni → Esegui comunque**. Tutte le tue impostazioni e token restano salvati **solo in locale** sul tuo PC (`%APPDATA%\omnichat-desktop\`).
+> **First-launch note (Windows SmartScreen):** Because this portable `.exe` is an indie open-source release without a paid commercial code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway**. All your settings and OAuth tokens are stored **100% locally** on your PC (`%APPDATA%\omnichat-desktop\`).
 
 ---
 
-## Funzionalità principali
+## Key Features
 
-### 1. Chat & Feed Multipiattaforma
-| Piattaforma | Lettura Chat & Feed | Scrittura, Mod & Strumenti |
+### 1. Multi-Platform Chat &amp; Event Feed
+| Platform | Live Chat &amp; Feed | Writing, Moderation &amp; Tools |
 | :--- | :--- | :--- |
-| **Twitch** | Chat, Emote, Badge, Chat Condivisa (con avatar canale di origine), Ricompense Punti Canale (EventSub + Evidenziati), Spettatori, Persone in Chat | Scrivi in chat, Elimina / Timeout / Ban, Aggiorna Titolo & Gioco (Auto-Refresh OAuth 1-Click) |
-| **YouTube** | Chat, SuperChat, Super Sticker, Member, Spettatori (**Modalità Zero-Quota**: 0 unità API!) | Scrivi in chat, Elimina / Timeout / Ban, Aggiorna Titolo + Categoria Gaming + Tag (Auto-Refresh OAuth 1-Click) |
-| **Kick** | Chat (nuovo protocollo **Centrifugo**), Sub, Sub Regalate, Spettatori | Scrivi in chat, Timeout / Ban, Aggiorna Titolo & Gioco (Auto-Refresh OAuth 2.1 PKCE 1-Click) |
-| **TikTok** | Chat, Regali, Follow, Sub, Like, Spettatori, Utenti entrati in live | Apertura rapida live con pulsante `TT ↗` |
-| **StreamElements** | Follow, Sub, Sub Regalo, Bits, Raid, Donazioni, Ricompense | Integrazione JWT immediata |
+| **Twitch** | Chat, Emotes, Badges, Shared Chat (source channel avatar &amp; exact `source-badges`), Channel Points Redemptions (EventSub + Highlighted Messages), Live Viewers, Chatters List | Send messages, Delete / Timeout / Ban, Update Stream Title &amp; Game (1-Click Auto-Refresh OAuth) |
+| **YouTube** | Chat, SuperChat, Super Stickers, Memberships, Live Viewers (**Zero-Quota Mode**: 0 API units for reading!) | Send messages, Delete / Timeout / Ban, Update Title (auto-trims after `!!!` for 100-char limit) + Gaming Category + Tags (1-Click Auto-Refresh OAuth) |
+| **Kick** | Chat (new **Centrifugo** real-time protocol), Subs, Gifted Subs, Live Viewers | Send messages, Timeout / Ban, Update Title &amp; Game (1-Click OAuth 2.1 PKCE Auto-Refresh) |
+| **TikTok** | Chat, Gifts, Follows, Subs, Likes, Subscriber Emotes/Stickers, Q&amp;A Questions, Live Viewers, Join Tracking | Quick live link button (`TT ↗`) |
+| **StreamElements** | Follows, Subs, Gifted Subs, Bits, Raids, Tips, Redemptions | Instant JWT integration |
 
-### 2. Integrazione OBS Studio (⚡ Auto-Connect)
-OmniChat genera automaticamente 5 file locali **Auto-Connect** che si collegano e si aggiornano da soli appena apri l'app (zero errori anche se apri OBS prima di OmniChat):
-- **Pannello Chat OBS (Dock)** (`obs-dock.html`) — Sincronizzato al 100% con l'App Desktop (stesso tema, filtri, selettore piattaforma di invio).
-- **Overlay Chat Trasparente** (`obs-overlay.html`) — Personalizzabile con 10 temi integrati + **Studio Temi** per crearne di nuovi con qualsiasi font del PC.
-- **Overlay Solo Contatore Spettatori** (`obs-viewers.html`) — Widget spettatori posizionabile ovunque nella scena.
-- **Overlay Audio TTS Invisibile** (`obs-tts.html`) — Aggiungilo con *"Controlla audio tramite OBS"* per avere un **fader dedicato nel Mixer di OBS** solo per la voce TTS.
-- **Overlay Solo Suoni Invisibile** (`obs-sounds.html`) — Fader dedicato nel Mixer di OBS solo per i suoni di notifica Chat/Feed.
+### 2. OBS Studio Integration (⚡ Auto-Connect)
+OmniChat automatically generates **5 local Auto-Connect loader files** that connect and refresh automatically whenever you launch OmniChat — zero errors even if you open OBS first:
+- **OBS Custom Browser Dock** (`obs-dock.html`) — 100% live-synced with the Desktop App (same UI skin, language, filters, and chat send target).
+- **Transparent Chat Overlay** (`obs-overlay.html`) — 10 built-in themes + **Theme Studio** to design custom themes with any font installed on your PC.
+- **Standalone Viewer Counter** (`obs-viewers.html`) — Place your live viewer count anywhere in your OBS scene.
+- **Invisible TTS Audio Overlay** (`obs-tts.html`) — Enable *"Control audio via OBS"* to get a dedicated **TTS fader** in the OBS Audio Mixer.
+- **Invisible Sounds Audio Overlay** (`obs-sounds.html`) — Dedicated **Sounds fader** in the OBS Audio Mixer for Chat/Feed notification sounds.
 
-### 3. 🗣️ Lettore Vocale TTS (Gratis, Voci Neurali)
-- **9 voci neurali italiane naturali** (Isabella, Diego, Elsa + 6 varianti di tono) + 4 voci inglesi + voci locali Windows come fallback offline.
-- Selezione indipendente per piattaforma (**TW / YT / KK / TT**), Chat e/o Feed, lettura nome utente, velocità, volume e stop istantaneo (`⏹`).
-- **12 opzioni di routing audio** indipendenti tra Suoni e TTS per evitare qualsiasi eco tra App, Pannello OBS e Overlay.
+### 3. 🗣️ Free Neural Text-to-Speech (TTS)
+- Built-in **Microsoft Edge Neural TTS** (free, no API key required) with natural voices in **English, Italian, French, German, and Spanish** + Windows local voice fallback when offline.
+- Per-platform toggles (**TW / YT / KK / TT**), Chat and/or Feed toggles, username reading, speed &amp; volume sliders, instant stop (`⏹`), and **12 echo-free audio routing options** separated for Sounds and TTS.
 
-### 4. Strumenti Live
-- **✏ Stream Title & Game**: aggiorna Titolo e Gioco su Twitch, YouTube e Kick in un solo click, con ricerca giochi e copia rapida per TikTok.
-- **👥 Persone in Chat**: elenco spettatori diviso per piattaforma con ricerca e `@menzione` rapida.
-- **🔊 Suoni MP3 / WAV**: carica i tuoi file audio personalizzati per Chat e Feed.
-- **🎨 3 Stili Interfaccia + Studio Temi**: scegli tra *Obsidian Studio*, *Cyber Glass* e *Carbon Minimal*, con font regolabile fino a `48px`.
+### 4. 🌍 5-Language Live Interface &amp; Built-in Guide
+- Switch live between **English, Italian, French, German, and Spanish** in **⚙ Settings → Appearance** — updates both the Desktop App, the OBS Dock, and the entire 5-tab **Quick Guide (`?`)** instantly.
+
+### 5. Live Stream Tools
+- **✏ Stream Title &amp; Game**: Update Twitch, YouTube, and Kick titles &amp; categories at once (with game autocomplete and 1-click TikTok title copy).
+- **👥 Users in Chat**: Live viewer list by platform with search and 1-click `@mention`.
+- **🔊 Custom MP3 / WAV Sounds**: Upload your own sound files for Chat and Feed notifications.
+- **🎨 3 Live UI Skins**: *Obsidian Studio*, *Cyber Glass*, and *Carbon Minimal*, with chat font size up to `48px`.
 
 ---
 
-## Screenshot
+## Screenshots
 
-> <img width="461" height="792" alt="Omnichat Screen 2" src="https://github.com/user-attachments/assets/7309c099-686c-4a69-9f45-24be61b493d4" />
+<img width="461" height="792" alt="Omnichat Screen 2" src="https://github.com/user-attachments/assets/7309c099-686c-4a69-9f45-24be61b493d4" />
 <img width="466" height="806" alt="Omnichat Screen 1" src="https://github.com/user-attachments/assets/7fa3d186-cf04-4b83-8675-3c581920c173" />
 <img width="462" height="1024" alt="Omnichat Screen 3" src="https://github.com/user-attachments/assets/8c217fbd-e283-4c7d-ac0b-0528afd564f2" />
 
+---
 
-<!--
+## Download &amp; Quick Start
 
--->
+1. Go to **[Releases](../../releases)** and download the latest **`OmniChat v4.0.1.exe`**.
+2. Run the portable `.exe` (no installation needed).
+3. Click **`⚙`** (top right) → **Appearance** to pick your language, then **Channels** to enter your channel names and click **Save &amp; Connect**.
+4. Click **`?`** (top right) for the built-in step-by-step guide to 1-Click OAuth Tokens and OBS Auto-Connect setup.
 
 ---
 
-## Download e Avvio Rapido
+## Version History
 
-1. Vai nella sezione **[Releases](../../releases)** e scarica l'ultimo file **`OmniChat v3.9.exe`**.
-2. Avvia l'eseguibile (non richiede installazione).
-3. Clicca l'icona **`⚙`** in alto a destra → scheda **Canali** → inserisci i nomi dei tuoi canali e clicca **Salva e Connetti**.
-4. Apri la guida integrata **`?`** in alto a destra per configurare in 2 minuti i Token gratuiti (Twitch, YouTube, Kick) e i link **⚡ Auto-Connect** su OBS Studio.
+See the full changelog in **[CHANGELOG.md](CHANGELOG.md)**.
 
 ---
 
-## Storico delle Versioni
-
-Consulta il changelog completo in **[CHANGELOG.md](CHANGELOG.md)**.
-
----
-
-## Sviluppo (da sorgente)
+## Development (From Source)
 
 ```bash
 npm install
 npm start
-# Build eseguibile portatile Windows:
+# Build portable Windows .exe:
 npm run build:portable
 ```
 
-## Licenza
+## License
 
-Distribuito sotto licenza **MIT**. Vedi [LICENSE](LICENSE) per i dettagli.
+Released under the **MIT License**. See [LICENSE](LICENSE) for details.
