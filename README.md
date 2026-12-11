@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-4.0.1-7c3aed?style=for-the-badge" alt="Version 4.0.1" />
+  <img src="https://img.shields.io/badge/Version-5.0.1-7c3aed?style=for-the-badge" alt="Version 5.0.1" />
   <img src="https://img.shields.io/badge/Windows-Portable%20.exe-0ea5e9?style=for-the-badge&logo=windows" alt="Windows Portable" />
   <img src="https://img.shields.io/badge/OBS%20Studio-Dock%20%2B%205%20Overlays-22c55e?style=for-the-badge" alt="OBS Studio" />
   <img src="https://img.shields.io/badge/Languages-IT%20%7C%20EN%20%7C%20FR%20%7C%20DE%20%7C%20ES-ec4899?style=for-the-badge" alt="5 Languages" />
@@ -33,9 +33,9 @@ It combines everything you need during a live stream into one modern, real-time 
 ### 1. Multi-Platform Chat &amp; Event Feed
 | Platform | Live Chat &amp; Feed | Writing, Moderation &amp; Tools |
 | :--- | :--- | :--- |
-| **Twitch** | Chat, Emotes, Badges, Shared Chat (source channel avatar &amp; exact `source-badges`), Channel Points Redemptions (EventSub + Highlighted Messages), Live Viewers, Chatters List | Send messages, Delete / Timeout / Ban, Update Stream Title &amp; Game (1-Click Auto-Refresh OAuth) |
-| **YouTube** | Chat, SuperChat, Super Stickers, Memberships, Live Viewers (**Zero-Quota Mode**: 0 API units for reading!) | Send messages, Delete / Timeout / Ban, Update Title (auto-trims after `!!!` for 100-char limit) + Gaming Category + Tags (1-Click Auto-Refresh OAuth) |
-| **Kick** | Chat (new **Centrifugo** real-time protocol), Subs, Gifted Subs, Live Viewers | Send messages, Timeout / Ban, Update Title &amp; Game (1-Click OAuth 2.1 PKCE Auto-Refresh) |
+| **Twitch** | Chat, 7TV / BetterTTV / FrankerFaceZ animated emotes, Badges, Shared Chat (channel avatar on both your channel and partner channels + 1-click Stream Together button), Channel Points Redemptions (EventSub + Highlighted Messages), Live Viewers, Chatters List | Send messages, Delete / Timeout / Ban, Update Stream Title &amp; Game (True 1-Click OAuth Auto-Refresh — no developer app needed!) |
+| **YouTube** | Chat, SuperChat, Super Stickers, Memberships, Live Viewers (**Zero-Quota live reading**: 0 API units for reading!) | Send messages, Delete / Timeout / Ban, Update Title (auto-trims after `!!!` for 100-char titles) + Gaming Category + Tags (True 1-Click OAuth Auto-Refresh) |
+| **Kick** | Chat (**Centrifugo** real-time protocol), native Kick emotes + 7TV global emotes, Subs, Gifted Subs, Live Viewers | Send messages, Timeout / Ban, Update Title &amp; Game (True 1-Click OAuth 2.1 PKCE Auto-Refresh — no developer app needed!) |
 | **TikTok** | Chat, Gifts, Follows, Subs, Likes, Subscriber Emotes/Stickers, Q&amp;A Questions, Live Viewers, Join Tracking | Quick live link button (`TT ↗`) |
 | **StreamElements** | Follows, Subs, Gifted Subs, Bits, Raids, Tips, Redemptions | Instant JWT integration |
 
@@ -64,17 +64,15 @@ OmniChat automatically generates **5 local Auto-Connect loader files** that conn
 
 ## Screenshots
 
-<img width="461" height="792" alt="Omnichat Screen 2" src="https://github.com/user-attachments/assets/7309c099-686c-4a69-9f45-24be61b493d4" />
-<img width="466" height="806" alt="Omnichat Screen 1" src="https://github.com/user-attachments/assets/7fa3d186-cf04-4b83-8675-3c581920c173" />
-<img width="462" height="1024" alt="Omnichat Screen 3" src="https://github.com/user-attachments/assets/8c217fbd-e283-4c7d-ac0b-0528afd564f2" />
+<!-- New v5.0 screenshots coming soon -->
 
 ---
 
 ## Download &amp; Quick Start
 
-1. Go to **[Releases](../../releases)** and download the latest **`OmniChat v4.0.1.exe`**.
+1. Go to **[Releases](../../releases)** and download the latest **`OmniChat v5.0.1.exe`**.
 2. Run the portable `.exe` (no installation needed).
-3. Click **`⚙`** (top right) → **Appearance** to pick your language, then **Channels** to enter your channel names and click **Save &amp; Connect**.
+3. Click **`⚙`** (top right) → **Appearance** to pick your language, then **Channels** to enter your channel names and click **Connect Twitch / YouTube / Kick (1-Click)** — no Client ID or Client Secret required!
 4. Click **`?`** (top right) for the built-in step-by-step guide to 1-Click OAuth Tokens and OBS Auto-Connect setup.
 
 ---
