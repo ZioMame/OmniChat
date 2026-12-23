@@ -1,4 +1,8 @@
-# OmniChat v6.4.0
+<p align="center">
+  <img src="icon.png" width="96" alt="OmniChat" />
+</p>
+
+<h1 align="center">OmniChat</h1>
 
 **OmniChat** is a lightweight, standalone **Windows Portable Desktop App + OBS Studio Custom Browser Dock & Transparent Overlay** that brings all your live-streaming chats, alerts, viewers, moderation tools, and TTS together into one clean interface.
 
@@ -37,7 +41,7 @@ Built for multi-streamers on **Twitch, YouTube, Kick, TikTok**, and **StreamElem
 ---
 
 ## Quick Start
-1. Download the latest `OmniChat v6.4.0.exe` from the **Releases** page — no installation required.
+1. Download the latest portable `.exe` from the **Releases** page — no installation required.
 2. Open **Settings (`⚙`) → Channels** and enter your Twitch, YouTube, Kick, and TikTok usernames.
 3. Open **Settings (`⚙`) → Tokens** and click **Connect** for Twitch, YouTube, and Kick (1-Click OAuth Auto-Refresh).
 4. Copy the local URLs from **Settings (`⚙`) → OBS** to add OmniChat as an OBS Custom Browser Dock or Browser Source Overlay.
