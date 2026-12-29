@@ -4,18 +4,13 @@
 
 <h1 align="center">OmniChat</h1>
 
-**OmniChat** is a lightweight **Windows Desktop App + OBS Studio Custom Browser Dock & Transparent Overlay** that brings all your live-streaming chats, alerts, viewers, moderation tools, and neural TTS together into one clean interface.
+**OmniChat** is a lightweight, standalone **Windows Portable Desktop App + OBS Studio Custom Browser Dock & Transparent Overlay** that brings all your live-streaming chats, alerts, viewers, moderation tools, and TTS together into one clean interface.
 
-Built for multi-streamers on **Twitch, YouTube, Kick, TikTok**, and **StreamElements** — with **Official Windows Installer & Automatic GitHub Updates**, a **5-Step First-Launch Setup Wizard**, **1-Click OAuth Auto-Refresh**, zero API quota drain on YouTube, and zero bloat.
+Built for multi-streamers on **Twitch, YouTube, Kick, TikTok**, and **StreamElements** — with **1-Click OAuth Auto-Refresh**, zero API quota drain on YouTube, and zero bloat.
 
 ---
 
 ## Key Features
-
-### Windows Installer, Auto-Updates & First-Launch Wizard
-- **Official Windows Setup Installer (`OmniChat-Setup-x.x.x.exe`)**: Per-user guided installer with Desktop & Start Menu shortcuts and clean uninstall *(a standalone portable `.exe` is also available in Releases)*.
-- **Automatic GitHub Updates**: Installed copies automatically check GitHub Releases on startup and every 2 hours, download updates in the background with a progress banner, and install & restart automatically with one click (or silently on app quit).
-- **5-Step Guided Setup Wizard**: Configure language & UI theme, channels (Twitch, YouTube, Kick, TikTok), 1-Click OAuth, and OBS Studio links in under a minute on first launch.
 
 ### Multi-Platform Live Chat & Alerts
 - **Twitch**: Full chat + moderation (Delete, Timeout, Ban), **Twitch Shared Chat** banner with participating channel avatars, **live Twitch Hype Train banner** (level, progress bar, real-time countdown via EventSub & Helix API), **Channel Points Redemptions**, and animated **7TV, BetterTTV, and FrankerFaceZ** emotes.
@@ -46,7 +41,7 @@ Built for multi-streamers on **Twitch, YouTube, Kick, TikTok**, and **StreamElem
 ---
 
 ## Quick Start
-1. Download **`OmniChat-Setup-x.x.x.exe`** *(Recommended — includes automatic updates)* from the **[Releases](https://github.com/ZioMame/OmniChat/releases/latest)** page and run the installer. *(Alternatively, you can download the standalone portable `OmniChat.vx.x.x.exe`.)*
-2. On first launch, follow the **5-step Setup Wizard** to pick your language, theme, channels, and 1-Click OAuth connections.
-3. Copy the local URLs from the wizard (or **Settings (`⚙`) → OBS**) to add OmniChat as an OBS Custom Browser Dock or Browser Source Overlay.
-4. Future updates are detected, downloaded, and installed automatically directly from GitHub Releases.
+1. Download the latest portable `.exe` from the **Releases** page — no installation required.
+2. Open **Settings (`⚙`) → Channels** and enter your Twitch, YouTube, Kick, and TikTok usernames.
+3. Open **Settings (`⚙`) → Tokens** and click **Connect** for Twitch, YouTube, and Kick (1-Click OAuth Auto-Refresh).
+4. Copy the local URLs from **Settings (`⚙`) → OBS** to add OmniChat as an OBS Custom Browser Dock or Browser Source Overlay.
